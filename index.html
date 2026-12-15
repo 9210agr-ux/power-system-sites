@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电力系统稳态 · 知识点互动动画</title>
+<style>
+  :root{
+    --bg:#f8f4ec; --ink:#1d2432; --muted:#5c6470; --blue:#1c5fa8; --amber:#c7791e;
+    --card:#fffdf8; --line:#e6dece;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Georgia','Songti SC','SimSun',ui-serif,serif;
+    background-image:radial-gradient(circle at 15% 10%, rgba(199,121,30,.08), transparent 45%),
+                     radial-gradient(circle at 85% 30%, rgba(28,95,168,.07), transparent 50%);}
+  .wrap{max-width:1080px;margin:0 auto;padding:64px 24px 56px}
+  header .eyebrow{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;letter-spacing:3px;color:var(--amber);font-weight:600}
+  header h1{font-size:clamp(32px,5vw,52px);line-height:1.15;margin:14px 0 16px;font-weight:700}
+  header h1 em{font-style:normal;color:var(--blue)}
+  header p{color:var(--muted);font-size:17px;line-height:1.9;max-width:760px;margin:0 0 6px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}
+  @media(max-width:820px){.cards{grid-template-columns:1fr}}
+  a.card{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 26px 24px;
+    box-shadow:0 10px 30px rgba(40,35,20,.06);transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease}
+  a.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(40,35,20,.12);border-color:#d8cbb2}
+  .tag{font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;letter-spacing:2px;color:var(--amber);font-weight:600}
+  .card h2{font-size:26px;margin:2px 0 6px;line-height:1.3}
+  .card p{color:var(--muted);font-size:15px;line-height:1.85;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .chip{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:#34414f;background:#f3ecdd;border-radius:999px;padding:5px 12px}
+  .go{margin-top:10px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;font-weight:600;color:var(--blue)}
+  .go::after{content:' →'}
+  .art{height:120px;border-radius:12px;background:
+    repeating-linear-gradient(90deg, rgba(28,95,168,.06) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, rgba(28,95,168,.06) 0 1px, transparent 1px 28px), #faf7ef;
+    display:flex;align-items:center;justify-content:center;font-family:ui-sans-serif,system-ui,sans-serif;
+    font-size:14px;color:#7a7466;letter-spacing:1px}
+  footer{margin-top:48px;color:#8a8272;font-size:13px;line-height:1.9;font-family:ui-sans-serif,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">POWER SYSTEM ANALYSIS · STEADY STATE</div>
+    <h1>电力系统稳态 · <em>知识点互动动画</em></h1>
+    <p>两份纯前端的交互式讲解页面：拖动滑块、点击按钮，把潮流计算、频率与电压调整，以及标幺制、线路等值电路、经济调度这些稳态知识点变成看得见的动画。</p>
+  </header>
+
+  <div class="cards">
+    <a class="card" href="site1.html">
+      <div class="art">潮流 · 频率 · 电压</div>
+      <span class="tag">站点一</span>
+      <h2>潮流计算 / 频率调整 / 电压调整</h2>
+      <p>三节点环网牛顿-拉夫逊潮流迭代演示；一次调频与二次调频曲线、频率表盘与机组出力；10 kV 线路电压降落与并联电容补偿，附随堂小测。</p>
+      <div class="chips"><span class="chip">牛顿-拉夫逊迭代</span><span class="chip">一次 / 二次调频</span><span class="chip">无功补偿调压</span></div>
+      <div class="go">打开站点一</div>
+    </a>
+
+    <a class="card" href="site2.html">
+      <div class="art">标幺 · 等值 · 经济调度</div>
+      <span class="tag">站点二</span>
+      <h2>标幺制 / Π 型等值电路 / 经济调度</h2>
+      <p>标幺值换算与变压器基准归算；输电线路 Π 型等值电路、末端电压与空载电容效应；等微增率准则下的机组经济分配与限值约束，附随堂小测。</p>
+      <div class="chips"><span class="chip">基准值与标幺换算</span><span class="chip">Π 型等值电路</span><span class="chip">等微增率准则</span></div>
+      <div class="go">打开站点二</div>
+    </a>
+  </div>
+
+  <footer>
+    纯 HTML/CSS/JS 静态页面，无需后端与联网；直接在浏览器打开即可交互。
+  </footer>
+</div>
+</body>
+</html>
