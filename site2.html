@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>电力系统分析（稳态）· 标幺制 · 等值电路 · 经济调度</title>
+<style>
+  :root{
+    --paper:#f4f1ea;
+    --paper2:#ebe6da;
+    --card:#fffdf9;
+    --ink:#14202c;
+    --muted:#5d6a79;
+    --line:#e3ddd0;
+    --navy:#0f2a47;
+    --blue:#1f6fb2;
+    --cyan:#0ea5c6;
+    --amber:#e08a1e;
+    --good:#1f8a5b;
+    --bad:#c2412d;
+    --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);line-height:1.75;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  a{color:inherit}
+  .wrap{width:min(1180px,92vw);margin:0 auto}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;z-index:60;background:rgba(244,241,234,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.05em;font-size:15px}
+  .brand .bolt{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe08a,var(--amber));box-shadow:0 0 0 4px rgba(224,138,30,.14),0 6px 14px -6px rgba(224,138,30,.6);display:grid;place-items:center;font-size:14px;color:#fff}
+  .nav-links{display:flex;gap:28px;font-size:14px}
+  .nav-links a{text-decoration:none;color:var(--muted);padding:6px 0;border-bottom:2px solid transparent;transition:.2s}
+  .nav-links a:hover{color:var(--ink);border-color:var(--amber)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 58px;position:relative;overflow:hidden;background:radial-gradient(1200px 520px at 78% 8%,rgba(31,111,178,.10),transparent 62%),linear-gradient(180deg,var(--paper),var(--paper2))}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:46px;align-items:center}
+  .kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:18px}
+  h1{font-family:var(--serif);font-size:clamp(38px,4.6vw,58px);line-height:1.18;margin:0 0 22px;font-weight:700;letter-spacing:.01em}
+  h1 em{font-style:normal;color:var(--blue);position:relative;white-space:nowrap}
+  h1 em::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:8px;background:linear-gradient(90deg,rgba(224,138,30,.34),rgba(224,138,30,0));border-radius:4px;z-index:-1}
+  .hero p.lead{font-size:16.5px;color:var(--muted);max-width:33em}
+  .btn-row{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;font-size:14.5px;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.2s;font-family:inherit}
+  .btn.primary{background:var(--navy);color:#fff;box-shadow:0 14px 26px -14px rgba(15,42,71,.7)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 18px 30px -14px rgba(15,42,71,.75)}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--amber);color:var(--amber)}
+  .badges{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted)}
+  .hero-art{position:relative;background:linear-gradient(160deg,#fffdf9,#efe9dc);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 34px 60px -34px rgba(15,42,71,.35)}
+  .hero-art canvas{width:100%;height:auto;display:block;border-radius:14px}
+
+  /* ---------- sections ---------- */
+  .section{padding:84px 0;border-top:1px solid var(--line)}
+  .section.alt{background:#fbf9f4}
+  .sec-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:14px}
+  .sec-num{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--amber);padding-top:12px;flex:0 0 auto}
+  .sec-title h2{font-family:var(--serif);font-size:clamp(27px,3vw,37px);margin:0 0 6px;line-height:1.25}
+  .sec-title .sub{color:var(--muted);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase}
+  .lead{max-width:840px;color:var(--muted);font-size:16px}
+
+  /* ---------- cards & lab ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 24px 44px -34px rgba(15,42,71,.28)}
+  .lab{display:grid;grid-template-columns:1.32fr .88fr;gap:22px;margin-top:28px;align-items:start}
+  .stage{padding:14px 16px 12px}
+  .stage svg{width:100%;height:auto;display:block;font-family:var(--sans)}
+  .stage-cap{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend-dot{display:inline-flex;align-items:center;gap:5px}
+  .legend-dot i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .controls{display:grid;gap:14px;align-content:start}
+  .control{display:grid;gap:6px}
+  .control .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .control .row b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
+  input[type=range]{width:100%;height:26px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:#e5dfd2}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 2px 8px rgba(15,42,71,.35);margin-top:-7px}
+  input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:#e5dfd2}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--navy);border:3px solid #fff}
+  .btn-row-sm{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .btn.sm{padding:9px 15px;font-size:13px;border-radius:10px}
+  .btn.outline{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn.outline:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.dark{background:var(--blue);color:#fff;box-shadow:0 12px 22px -14px rgba(31,111,178,.8)}
+  .btn.dark:hover{background:#1a5e97}
+  .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .res{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fbf9f5}
+  .res .k{font-size:11px;letter-spacing:.06em;color:var(--muted)}
+  .res .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px;line-height:1.3}
+  .res .v small{font-size:11px;font-weight:500;color:var(--muted)}
+  .status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;font-weight:600}
+  .status-pill.ok{background:#e7f5ed;color:var(--good)}
+  .status-pill.bad{background:#fbece9;color:var(--bad)}
+  .status-pill.info{background:#eaf2fa;color:var(--blue)}
+  .pill-row{display:flex;justify-content:flex-start}
+
+  svg .fline{stroke:#9fabb8;stroke-width:2.2;fill:none}
+  svg .bus{stroke:var(--navy);stroke-width:7;stroke-linecap:round}
+  svg .sym{font-size:17px;font-weight:700;fill:var(--navy)}
+  svg .ptext{font-size:12px;fill:var(--muted)}
+  svg .vlabel{font-size:13px;font-weight:700;fill:var(--navy);font-variant-numeric:tabular-nums}
+  svg .flabel{font-size:11.5px;font-weight:600;fill:#8a5a12;font-family:var(--mono);paint-order:stroke;stroke:#fffdf9;stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+  svg .dot{fill:var(--amber)}
+
+  /* ---------- per-unit ---------- */
+  .pu-left{display:grid;gap:18px}
+  .pu-head{display:grid;grid-template-columns:62px 1fr 20px 1fr 20px 1fr;gap:6px;font-size:11px;letter-spacing:.06em;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .pu-head span:nth-child(2),.pu-head span:nth-child(4),.pu-head span:nth-child(6){text-align:right}
+  .pu-row{display:grid;grid-template-columns:62px 1fr 20px 1fr 20px 1fr;align-items:center;gap:6px;padding:9px 0;border-bottom:1px dashed #ece5d8;font-size:13px}
+  .pu-row:last-of-type{border-bottom:none}
+  .pu-row .k{color:var(--muted);font-weight:600}
+  .pu-row .val,.pu-row .base,.pu-row .res{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .pu-row .val{color:var(--ink)}
+  .pu-row .base{color:var(--muted)}
+  .pu-row .res{color:var(--blue);font-weight:700}
+  .pu-row .op{color:var(--muted);text-align:center}
+  #puSvg{width:100%;height:auto;display:block}
+
+  /* ---------- line ---------- */
+  .line-left{display:grid;gap:18px}
+  #lineSvg{width:100%;height:auto;display:block}
+  .chart-card{padding:16px 18px 10px}
+  #vCurve{width:100%;height:auto;display:block}
+  #dispatchCanvas{width:100%;height:auto;display:block}
+
+  /* ---------- explain ---------- */
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+  .info h3{margin:0 0 8px;font-size:16px;letter-spacing:.01em}
+  .info p{margin:0 0 8px;font-size:14px;color:var(--muted);line-height:1.72}
+  .info p:last-child{margin-bottom:0}
+  .formula{font-family:"Cambria Math","Times New Roman",var(--serif);font-size:17px;background:#f7f3ea;border:1px dashed #d9cfba;border-radius:12px;padding:11px 14px;margin:10px 0 12px;overflow-x:auto;line-height:1.9}
+  .formula sub,.formula sup{font-size:.72em}
+  table.kv{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  table.kv th{text-align:left;color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.06em;padding:6px 4px;border-bottom:1px solid var(--line)}
+  table.kv td{padding:7px 4px;border-bottom:1px dashed #ece5d8;font-size:12.5px}
+  table.kv tr:last-child td{border-bottom:none}
+
+  /* ---------- dispatch bars ---------- */
+  .bars{display:grid;gap:12px;margin-top:14px}
+  .bar-top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+  .bar-top b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .bar-track{height:14px;border-radius:7px;background:#eee7da;overflow:hidden;margin-top:5px}
+  .bar-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .4s ease}
+  .bar-fill.u2{background:linear-gradient(90deg,var(--amber),#f0b45a)}
+  .hint{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+  /* ---------- quiz ---------- */
+  .quiz-item{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff;margin-top:14px}
+  .quiz-q{font-size:15px;font-weight:600;margin-bottom:4px}
+  .opt{display:block;width:100%;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fbf9f5;margin-top:8px;cursor:pointer;font:inherit;font-size:13.5px;color:var(--ink);transition:.15s;line-height:1.5}
+  .opt:hover{border-color:var(--blue)}
+  .opt.correct{background:#e8f6ee;border-color:var(--good);font-weight:600}
+  .opt.wrong{background:#fbece9;border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .explain{margin-top:10px;font-size:13px;color:var(--muted);display:none;background:#f7f4ec;border-radius:10px;padding:9px 12px;line-height:1.6}
+  .explain.show{display:block}
+  .quiz-score{font-size:14px;color:var(--muted);margin-top:16px;font-weight:600}
+  .quiz-score b{color:var(--blue);font-size:18px;font-variant-numeric:tabular-nums}
+
+  footer{padding:52px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center;background:#fbf9f4}
+  footer .foot-title{font-family:var(--serif);font-size:19px;color:var(--ink);margin-bottom:8px;font-weight:700}
+
+  @media (max-width:980px){
+    .hero-grid,.lab,.grid3,.grid2{grid-template-columns:1fr}
+    .nav-links{display:none}
+    .hero{padding:40px 0 36px}
+    .section{padding:60px 0}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand"><span class="bolt">⚡</span><span>电网 · 稳态 · 二</span></div>
+    <div class="nav-links">
+      <a href="#perunit">标幺制</a>
+      <a href="#line">等值电路</a>
+      <a href="#dispatch">经济调度</a>
+      <a href="#quiz">随堂小测</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker">POWER SYSTEM ANALYSIS · STEADY STATE</div>
+      <h1>电网的<em>账本</em><br>从标幺到最优</h1>
+      <p class="lead">同一张网，换个"标尺"就能把不同电压等级放进同一个算式；一条线路，用 Π 型等值电路就能看清电压是升是降；两台机组，按等微增率分配负荷就能让总耗量最小。三个互动实验，把稳态分析的另外三个知识点动起来。</p>
+      <div class="btn-row">
+        <a class="btn primary" href="#perunit">开始探索 ↓</a>
+        <a class="btn ghost" href="#quiz">直接做小测</a>
+      </div>
+      <div class="badges">
+        <span class="badge">标幺制 · 基准值</span>
+        <span class="badge">线路参数 · Π 型等值</span>
+        <span class="badge">等微增率 · 经济调度</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <canvas id="heroCanvas" width="720" height="520" aria-label="有名值到标幺值换算与等微增率示意图"></canvas>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 01 PER-UNIT ============ -->
+<section class="section" id="perunit">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">01 /</div>
+      <div class="sec-title">
+        <h2>标幺制：给不同电压等级一把统一的尺子</h2>
+        <div class="sub">Per-Unit System · Base Values</div>
+      </div>
+    </div>
+    <p class="lead">标幺值就是"有名值 ÷ 基准值"。三相系统只要选好基准功率 S<sub>B</sub> 和基准线电压 U<sub>B</sub>，基准电流 I<sub>B</sub> 与基准阻抗 Z<sub>B</sub> 就随之确定。若各级基准电压按变压器额定变比选取，变压器的标幺变比恰好为 1，变压器就从等值电路里"消失"了。拖动滑块，看同一组有名值如何随基准变化成不同的标幺值。</p>
+
+    <div class="lab">
+      <div class="pu-left">
+        <div class="card stage">
+          <div class="pu-head"><span>物理量</span><span>有名值</span><span></span><span>基准值</span><span></span><span>标幺值</span></div>
+          <div class="pu-row"><span class="k">功率 S</span><span class="val" id="puSReal">150.0 MVA</span><span class="op">÷</span><span class="base" id="puSBase">100 MVA</span><span class="op">=</span><span class="res" id="puS">1.500</span></div>
+          <div class="pu-row"><span class="k">电压 U</span><span class="val" id="puUReal">210.0 kV</span><span class="op">÷</span><span class="base" id="puUBase">220 kV</span><span class="op">=</span><span class="res" id="puU">0.9545</span></div>
+          <div class="pu-row"><span class="k">电流 I</span><span class="val" id="puIReal">0.412 kA</span><span class="op">÷</span><span class="base" id="puIBase">0.262 kA</span><span class="op">=</span><span class="res" id="puI">1.572</span></div>
+          <div class="pu-row"><span class="k">阻抗 Z</span><span class="val" id="puZReal">48.4 Ω</span><span class="op">÷</span><span class="base" id="puZBase">484 Ω</span><span class="op">=</span><span class="res" id="puZ">0.100</span></div>
+          <div class="stage-cap"><span>三相：S<sub>B</sub> = √3 U<sub>B</sub> I<sub>B</sub>，Z<sub>B</sub> = U<sub>B</sub>² / S<sub>B</sub></span><span>标幺值 = 有名值 ÷ 基准值（同名单位）</span></div>
+        </div>
+        <div class="card stage">
+          <svg id="puSvg" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg">
+            <line x1="120" y1="46" x2="120" y2="136" stroke="#0f2a47" stroke-width="6" stroke-linecap="round"/>
+            <line x1="550" y1="46" x2="550" y2="136" stroke="#0f2a47" stroke-width="6" stroke-linecap="round"/>
+            <line x1="120" y1="90" x2="284" y2="90" stroke="#9fabb8" stroke-width="2.2"/>
+            <line x1="360" y1="90" x2="550" y2="90" stroke="#9fabb8" stroke-width="2.2"/>
+            <circle cx="304" cy="90" r="24" fill="#fff" stroke="#0f2a47" stroke-width="2.4"/>
+            <circle cx="340" cy="90" r="24" fill="#fff" stroke="#0f2a47" stroke-width="2.4"/>
+            <g id="puDots"></g>
+            <text x="120" y="34" text-anchor="middle" class="ptext">220 kV 侧</text>
+            <text x="550" y="34" text-anchor="middle" class="ptext">110 kV 侧</text>
+            <text id="puUB1" x="120" y="164" text-anchor="middle" class="vlabel">U_B1 = 220 kV</text>
+            <text id="puUB2" x="550" y="164" text-anchor="middle" class="vlabel">U_B2 = 110 kV</text>
+            <text id="puK" x="322" y="188" text-anchor="middle" class="flabel">变压器标幺变比 k* = 1.000</text>
+          </svg>
+          <div class="stage-cap"><span>按额定变比选基准电压 → 变压器标幺变比 = 1</span><span>电压等级被"拉平"</span></div>
+        </div>
+      </div>
+
+      <div class="controls card">
+        <div class="control">
+          <div class="row"><span>基准功率 S<sub>B</sub></span><b><span id="sbVal">100</span> MVA</b></div>
+          <input id="sbRange" type="range" min="50" max="500" step="50" value="100">
+        </div>
+        <div class="control">
+          <div class="row"><span>基准线电压 U<sub>B</sub></span><b><span id="ubVal">220</span> kV</b></div>
+          <input id="ubRange" type="range" min="10" max="500" step="5" value="220">
+        </div>
+        <div class="control">
+          <div class="row"><span>实际功率 S</span><b><span id="sVal">150</span> MVA</b></div>
+          <input id="sRange" type="range" min="20" max="400" step="10" value="150">
+        </div>
+        <div class="control">
+          <div class="row"><span>实际线电压 U</span><b><span id="uVal">210</span> kV</b></div>
+          <input id="uRange" type="range" min="10" max="520" step="5" value="210">
+        </div>
+        <div class="control">
+          <div class="row"><span>实际阻抗 Z</span><b><span id="zVal">48.4</span> Ω</b></div>
+          <input id="zRange" type="range" min="1" max="1000" step="1" value="48">
+        </div>
+        <div class="results">
+          <div class="res"><div class="k">基准电流 I<sub>B</sub></div><div class="v" id="rIB">0.262 <small>kA</small></div></div>
+          <div class="res"><div class="k">基准阻抗 Z<sub>B</sub></div><div class="v" id="rZB">484 <small>Ω</small></div></div>
+        </div>
+        <span class="status-pill info" id="puPill">S* = 1.500，U* = 0.955</span>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card info">
+        <h3>标幺值的定义</h3>
+        <div class="formula">S* = S / S<sub>B</sub>&nbsp;&nbsp;U* = U / U<sub>B</sub><br>I* = I / I<sub>B</sub>&nbsp;&nbsp;Z* = Z / Z<sub>B</sub></div>
+        <p>标幺值没有量纲；采用三相功率基准与线电压基准后，三相电路公式与单相电路形式一致（S* = U* I*），线电压与相电压的标幺值相等（星形接法）。注意：标幺值与所选基准有关，同一网络各元件必须归算到同一基准下。</p>
+      </div>
+      <div class="card info">
+        <h3>三相基准的四个量</h3>
+        <div class="formula">S<sub>B</sub> = √3 U<sub>B</sub> I<sub>B</sub><br>Z<sub>B</sub> = U<sub>B</sub>² / S<sub>B</sub></div>
+        <p>一般先选 S<sub>B</sub>（如 100 MVA），再按电网各级额定电压选 U<sub>B</sub>，其余两个基准量由上式导出；线电压、三相功率、线电流保持配套。</p>
+      </div>
+      <div class="card info">
+        <h3>基准变换与归算</h3>
+        <div class="formula">U<sub>B2</sub> = U<sub>B1</sub> · (U<sub>N2</sub> / U<sub>N1</sub>)</div>
+        <p>若各级基准电压按变压器额定变比选取，则变压器变比 k* = (U<sub>N1</sub>/U<sub>N2</sub>) / (U<sub>B1</sub>/U<sub>B2</sub>) = 1，等值电路中理想变压器可省去；若基准值选得不同，需用 k* 进行归算。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 LINE ============ -->
+<section class="section alt" id="line">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">02 /</div>
+      <div class="sec-title">
+        <h2>输电线路的等值电路：R、X、B 与 Π 型模型</h2>
+        <div class="sub">Line Parameters · π Equivalent Circuit</div>
+      </div>
+    </div>
+    <p class="lead">输电线路的参数由单位长度参数和长度决定：R = r<sub>0</sub>l，X = x<sub>0</sub>l，B = b<sub>0</sub>l（电导 G 通常忽略）。工程上把线路集中成 Π 型等值电路：串联阻抗 Z = R + jX 接在两端之间，线路对地电容的电纳 B 平均分到两端，各为 B/2。空载时对地电容的充电电流使末端电压升高（电容效应），带负荷时串联阻抗上的压降又使末端电压降低。拖动长度和负荷滑块，看末端电压怎么变。</p>
+
+    <div class="lab">
+      <div class="line-left">
+        <div class="card stage">
+          <svg id="lineSvg" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
+            <line x1="70" y1="70" x2="70" y2="150" stroke="#0f2a47" stroke-width="6" stroke-linecap="round"/>
+            <line x1="630" y1="70" x2="630" y2="150" stroke="#0f2a47" stroke-width="6" stroke-linecap="round"/>
+            <line x1="70" y1="110" x2="270" y2="110" stroke="#9fabb8" stroke-width="2.2"/>
+            <path d="M270 110 L278 97 L286 123 L294 97 L302 123 L310 97 L318 123 L326 110" fill="none" stroke="#0f2a47" stroke-width="2.2"/>
+            <path d="M340 110 Q350 92 360 110 Q370 92 380 110 Q390 92 400 110 Q410 92 420 110" fill="none" stroke="#0f2a47" stroke-width="2.2"/>
+            <line x1="420" y1="110" x2="630" y2="110" stroke="#9fabb8" stroke-width="2.2"/>
+            <!-- sending shunt -->
+            <line x1="70" y1="150" x2="70" y2="198" stroke="#9fabb8" stroke-width="2"/>
+            <line x1="48" y1="198" x2="92" y2="198" stroke="#0f2a47" stroke-width="2.4"/>
+            <line x1="48" y1="206" x2="92" y2="206" stroke="#0f2a47" stroke-width="2.4"/>
+            <line x1="70" y1="206" x2="70" y2="224" stroke="#9fabb8" stroke-width="2"/>
+            <line x1="52" y1="224" x2="88" y2="224" stroke="#5d6a79" stroke-width="1.6"/>
+            <line x1="60" y1="230" x2="80" y2="230" stroke="#5d6a79" stroke-width="1.6"/>
+            <line x1="66" y1="236" x2="74" y2="236" stroke="#5d6a79" stroke-width="1.6"/>
+            <!-- receiving shunt -->
+            <line x1="630" y1="150" x2="630" y2="198" stroke="#9fabb8" stroke-width="2"/>
+            <line x1="608" y1="198" x2="652" y2="198" stroke="#0f2a47" stroke-width="2.4"/>
+            <line x1="608" y1="206" x2="652" y2="206" stroke="#0f2a47" stroke-width="2.4"/>
+            <line x1="630" y1="206" x2="630" y2="224" stroke="#9fabb8" stroke-width="2"/>
+            <line x1="612" y1="224" x2="648" y2="224" stroke="#5d6a79" stroke-width="1.6"/>
+            <line x1="620" y1="230" x2="640" y2="230" stroke="#5d6a79" stroke-width="1.6"/>
+            <line x1="626" y1="236" x2="634" y2="236" stroke="#5d6a79" stroke-width="1.6"/>
+            <!-- load arrow -->
+            <line x1="630" y1="110" x2="630" y2="168" stroke="#1f6fb2" stroke-width="2.4"/>
+            <path d="M630 180 L623 164 L637 164 Z" fill="#1f6fb2"/>
+            <g id="seriesDots"></g>
+            <g id="shuntDotsL"></g>
+            <g id="shuntDotsR"></g>
+            <text id="lineU1" x="70" y="52" text-anchor="start" class="vlabel">首端 U₁ = 1.000 pu</text>
+            <text id="lineU2" x="630" y="52" text-anchor="end" class="vlabel">末端 U₂ = 0.941 pu</text>
+            <text id="lineR" x="300" y="142" text-anchor="middle" class="flabel">R = 12.0 Ω</text>
+            <text id="lineX" x="392" y="142" text-anchor="middle" class="flabel">X = 63.0 Ω</text>
+            <text id="lineBl" x="102" y="202" text-anchor="start" class="flabel">B/2</text>
+            <text id="lineBr" x="598" y="202" text-anchor="end" class="flabel">B/2</text>
+            <text id="lineLoad" x="618" y="156" text-anchor="end" class="flabel">S₂ = 80 + j30 MVA</text>
+            <text x="70" y="278" text-anchor="start" class="ptext">G ≈ 0，Π 型等值电路</text>
+            <text x="630" y="278" text-anchor="end" class="ptext">B = b₀ · l</text>
+          </svg>
+          <div class="stage-cap">
+            <span class="legend-dot"><i style="background:#e08a1e"></i>串联电流（有功）</span>
+            <span class="legend-dot"><i style="background:#1f6fb2"></i>对地电容充电电流（无功）</span>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <canvas id="vCurve" width="700" height="260" aria-label="末端电压随负荷变化曲线"></canvas>
+          <div class="stage-cap"><span>末端电压 |U₂| 随有功负荷 P 的变化（取 Q = 0.4 P）</span><span id="curveNote">l = 150 km</span></div>
+        </div>
+      </div>
+
+      <div class="controls card">
+        <div class="control">
+          <div class="row"><span>线路长度 l</span><b><span id="lVal">150</span> km</b></div>
+          <input id="lRange" type="range" min="50" max="300" step="10" value="150">
+        </div>
+        <div class="control">
+          <div class="row"><span>末端有功 P₂</span><b><span id="lpVal">80</span> MW</b></div>
+          <input id="lpRange" type="range" min="0" max="200" step="5" value="80">
+        </div>
+        <div class="control">
+          <div class="row"><span>末端无功 Q₂</span><b><span id="lqVal">30</span> Mvar</b></div>
+          <input id="lqRange" type="range" min="0" max="100" step="5" value="30">
+        </div>
+        <div class="btn-row-sm">
+          <button id="btnNoLoad" class="btn sm outline" type="button">空载演示（P=Q=0）</button>
+          <button id="btnLoad" class="btn sm outline" type="button">恢复负载</button>
+        </div>
+        <div class="results">
+          <div class="res"><div class="k">串联电阻 R</div><div class="v" id="rR">12.0 <small>Ω</small></div></div>
+          <div class="res"><div class="k">串联电抗 X</div><div class="v" id="rX">63.0 <small>Ω</small></div></div>
+          <div class="res"><div class="k">末端电压 |U₂|</div><div class="v" id="rU2">0.941 <small>pu</small></div></div>
+          <div class="res"><div class="k">末端电压</div><div class="v" id="rU2kV">207.0 <small>kV</small></div></div>
+          <div class="res"><div class="k">电压偏移</div><div class="v" id="rDev">−5.9 <small>%</small></div></div>
+          <div class="res"><div class="k">线路充电功率</div><div class="v" id="rQc">20.3 <small>Mvar</small></div></div>
+        </div>
+        <div class="pill-row"><span class="status-pill info" id="linePill">—</span></div>
+        <div class="hint">线路基准：S<sub>B</sub> = 100 MVA，U<sub>B</sub> = 220 kV；单位长度参数 r<sub>0</sub> = 0.08 Ω/km，x<sub>0</sub> = 0.42 Ω/km，b<sub>0</sub> = 2.8×10<sup>−6</sup> S/km。</div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card info">
+        <h3>单位长度参数与线路参数</h3>
+        <div class="formula">R = r<sub>0</sub>l，X = x<sub>0</sub>l，B = b<sub>0</sub>l<br>Z = R + jX，Y = jB</div>
+        <p>r<sub>0</sub> 与导线材料、截面积有关；x<sub>0</sub> 与导线几何均距、分裂导线有关；b<sub>0</sub> 来自三相导线对地电容与相间电容。电导 G 忽略。总长度在 100 km 以内时集中参数精度较高。</p>
+      </div>
+      <div class="card info">
+        <h3>Π 型等值电路</h3>
+        <div class="formula">Z = R + jX，Y = jB<br>两端各接 Y/2</div>
+        <p>把线路对地电容的总电纳 B 在两端各分一半：串联支路 Z，首末两端并联支路导纳各为 jB/2。用二端口方程可由首端电压、功率求末端电压：V<sub>1</sub> = A V<sub>2</sub> + B I<sub>2</sub>，其中 A = 1 + ZY/2。</p>
+      </div>
+      <div class="card info">
+        <h3>空载时的电容效应</h3>
+        <div class="formula">V<sub>2</sub> ≈ V<sub>1</sub> / |1 + ZY/2|</div>
+        <p>空载时 I<sub>2</sub> = 0，线路对地电容的充电电流在线路电感上形成助磁作用，末端电压高于首端（费兰蒂效应）；线路越长、电压等级越高，空载电压升高越明显。带负荷后串联阻抗上的压降占主导，末端电压下降。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 ECONOMIC DISPATCH ============ -->
+<section class="section" id="dispatch">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">03 /</div>
+      <div class="sec-title">
+        <h2>经济调度：等微增率准则</h2>
+        <div class="sub">Economic Dispatch · Equal Incremental Cost</div>
+      </div>
+    </div>
+    <p class="lead">忽略网损时，总负荷 S<sub>D</sub> 已知，要使各机组的总耗量（费用）最小，应让各机组的耗量微增率相等：dC<sub>1</sub>/dP<sub>1</sub> = dC<sub>2</sub>/dP<sub>2</sub> = λ。如图，两条微增率曲线与水平线 λ 的交点即为各机组的分配出力。若某台机组达到出力上限，它就不再参与"等微增率"，而是固定在限值上，由其余机组承担剩余负荷。拖动总负荷滑块，观察 λ 与两台机组出力的变化。</p>
+
+    <div class="lab">
+      <div class="card chart-card">
+        <canvas id="dispatchCanvas" width="700" height="360" aria-label="等微增率曲线与负荷分配"></canvas>
+        <div class="bars">
+          <div>
+            <div class="bar-top"><span>机组 1 出力 P₁</span><b id="bar1Text">—</b></div>
+            <div class="bar-track"><div class="bar-fill" id="bar1"></div></div>
+          </div>
+          <div>
+            <div class="bar-top"><span>机组 2 出力 P₂</span><b id="bar2Text">—</b></div>
+            <div class="bar-track"><div class="bar-fill u2" id="bar2"></div></div>
+          </div>
+        </div>
+        <div class="stage-cap"><span>等微增率：IC₁(P₁) = IC₂(P₂) = λ</span><span id="dispNote">总负荷 220 MW</span></div>
+      </div>
+
+      <div class="controls card">
+        <div class="control">
+          <div class="row"><span>系统总负荷 P<sub>D</sub></span><b><span id="pdVal">220</span> MW</b></div>
+          <input id="pdRange" type="range" min="100" max="300" step="5" value="220">
+        </div>
+        <div class="hint">机组 1：C₁ = 60 + 4P₁ + 0.05P₁²，20 ≤ P₁ ≤ 150 MW<br>机组 2：C₂ = 80 + 10P₂ + 0.01P₂²，20 ≤ P₂ ≤ 160 MW<br>忽略网损，P₁ + P₂ = P<sub>D</sub>。</div>
+        <div class="results">
+          <div class="res"><div class="k">等微增率 λ</div><div class="v" id="rLam">12.67 <small>元/MWh</small></div></div>
+          <div class="res"><div class="k">机组 1 出力 P₁</div><div class="v" id="rP1">86.7 <small>MW</small></div></div>
+          <div class="res"><div class="k">机组 2 出力 P₂</div><div class="v" id="rP2">133.3 <small>MW</small></div></div>
+          <div class="res"><div class="k">总费用 C</div><div class="v" id="rCost">2373 <small>元/h</small></div></div>
+          <div class="res"><div class="k">平均分配费用</div><div class="v" id="rCostEq">2406 <small>元/h</small></div></div>
+          <div class="res"><div class="k">节省</div><div class="v" id="rSave">32.6 <small>元/h</small></div></div>
+        </div>
+        <div class="pill-row"><span class="status-pill info" id="dispPill">—</span></div>
+        <div class="hint">当 P<sub>D</sub> &gt; 252 MW 时机组 2 达到上限 160 MW，之后新增负荷只能由机组 1 承担，λ 随之由机组 1 的微增率决定。</div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card info">
+        <h3>等微增率准则</h3>
+        <div class="formula">min Σ C<sub>i</sub>(P<sub>i</sub>)　s.t.　ΣP<sub>i</sub> = P<sub>D</sub></div>
+        <p>构造拉格朗日函数 L = ΣC<sub>i</sub>(P<sub>i</sub>) − λ(ΣP<sub>i</sub> − P<sub>D</sub>)，对每个 P<sub>i</sub> 求偏导并令其为 0，得到 dC<sub>i</sub>/dP<sub>i</sub> = λ，即各机组的耗量微增率相等。</p>
+      </div>
+      <div class="card info">
+        <h3>有约束时的处理</h3>
+        <div class="formula">P<sub>i,min</sub> ≤ P<sub>i</sub> ≤ P<sub>i,max</sub></div>
+        <p>先按无约束等微增率求解；若某机组超过上限，就把它固定在 P<sub>i,max</sub>，剩余负荷在其余机组间重新按等微增率分配；低于下限时同理固定在 P<sub>i,min</sub>。此时限值机组的微增率不再等于 λ。</p>
+      </div>
+      <div class="card info">
+        <h3>计入网损的修正</h3>
+        <div class="formula">dC<sub>i</sub>/dP<sub>i</sub> · 1/(1 − ∂P<sub>L</sub>/∂P<sub>i</sub>) = λ</div>
+        <p>网损 P<sub>L</sub> 使各机组增发 1 MW 实际送入负荷的份额不同：靠近负荷中心的机组网损微增率小，应多带负荷。上式称为网损修正后的等微增率准则，工程上常用 B 系数法或潮流计算求网损微增率。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 QUIZ ============ -->
+<section class="section alt" id="quiz">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">04 /</div>
+      <div class="sec-title">
+        <h2>随堂小测</h2>
+        <div class="sub">Quick Check</div>
+      </div>
+    </div>
+    <p class="lead">6 道题，点击选项立即判定，看看标幺制、Π 型等值电路和等微增率准则记住了多少。</p>
+    <div id="quizList"></div>
+    <div class="quiz-score">得分：<b id="quizScore">0</b> / 6</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-title">电力系统分析（稳态） · 动画图解（二）</div>
+    <div>标幺制 · 输电线路等值电路 · 经济调度 —— 纯前端交互演示，无需联网</div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const cadd = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const csub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const cdiv = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+  const cconj = (a) => [a[0], -a[1]];
+  const cabs = (a) => Math.hypot(a[0], a[1]);
+
+  /* =========================================================
+     HERO ANIMATION
+     ========================================================= */
+  (function hero() {
+    const c = $('#heroCanvas');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const t0 = performance.now();
+    const left = [{ y: 62, l: '220 kV' }, { y: 122, l: '150 MVA' }, { y: 182, l: '48.4 Ω' }];
+    const right = [{ y: 62, l: '1.00 pu' }, { y: 122, l: '1.50 pu' }, { y: 182, l: '0.10 pu' }];
+    const dots = [];
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 2; k++) dots.push({ r, s: (k * 0.5 + r * 0.13) % 1, v: 0.055 + r * 0.008 });
+
+    function rr(x, y, w, h, rad) {
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+    }
+
+    function draw(now) {
+      const t = (now - t0) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      // grid
+      ctx.strokeStyle = 'rgba(15,42,71,.045)'; ctx.lineWidth = 1;
+      for (let x = 20; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 20; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      // connecting lines
+      for (let r = 0; r < 3; r++) {
+        const y = left[r].y;
+        ctx.strokeStyle = 'rgba(15,42,71,.10)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(186, y); ctx.lineTo(534, y); ctx.stroke();
+      }
+      // particles
+      for (const d of dots) {
+        d.s = (d.s + d.v * 0.012) % 1;
+        const y = left[d.r].y;
+        const x = 186 + (534 - 186) * d.s;
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = d.r === 1 ? '#0ea5c6' : '#e08a1e';
+        ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
+      }
+      // boxes left
+      for (const b of left) {
+        ctx.fillStyle = '#fffdf9'; ctx.strokeStyle = '#d9cfba'; ctx.lineWidth = 1.2;
+        rr(38, b.y - 19, 148, 38, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#14202c'; ctx.font = '600 15px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.l, 112, b.y);
+      }
+      // boxes right
+      for (const b of right) {
+        ctx.fillStyle = '#fffdf9'; ctx.strokeStyle = '#d9cfba'; ctx.lineWidth = 1.2;
+        rr(534, b.y - 19, 148, 38, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1f6fb2'; ctx.font = '700 15px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.l, 608, b.y);
+      }
+      // center gear
+      const cx = 360, cy = 128, R = 74;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.5);
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f2a47'; ctx.fill();
+      ctx.fillStyle = '#e08a1e';
+      for (let k = 0; k < 12; k++) {
+        ctx.save(); ctx.rotate(k * Math.PI / 6);
+        rr(-8, -R - 9, 16, 22, 4); ctx.fill(); ctx.restore();
+      }
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffdf9'; ctx.fill();
+      ctx.fillStyle = '#0f2a47'; ctx.font = '700 13px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('÷ 基准值', cx, cy - 8);
+      ctx.fillStyle = '#1f6fb2'; ctx.font = '600 12px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText('= 标幺值', cx, cy + 12);
+
+      // bottom mini dispatch chart
+      const bx0 = 70, bx1 = 650, by0 = 465, by1 = 330;
+      ctx.strokeStyle = '#9fabb8'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(bx1, by0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(bx0, by1); ctx.stroke();
+      ctx.fillStyle = '#5d6a79'; ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('P / MW', bx1 - 48, by0 + 18);
+      ctx.fillText('IC', bx0 - 14, by1 - 8);
+      const X = p => bx0 + (bx1 - bx0) * p / 200;
+      const Y = v => by0 - (by0 - by1) * v / 20;
+      const line = (b, a, p0, p1, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(X(p0), Y(b + a * p0)); ctx.lineTo(X(p1), Y(b + a * p1)); ctx.stroke();
+      };
+      line(4, 0.10, 0, 150, '#1f6fb2');
+      line(10, 0.02, 0, 160, '#e08a1e');
+      const lam = 11.2 + 2.6 * Math.sin(t * 0.7);
+      ctx.strokeStyle = 'rgba(194,65,45,.7)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(bx0, Y(lam)); ctx.lineTo(bx1, Y(lam)); ctx.stroke();
+      ctx.setLineDash([]);
+      const p1 = clamp((lam - 4) / 0.10, 20, 150);
+      const p2 = clamp((lam - 10) / 0.02, 20, 160);
+      [[p1, '#1f6fb2'], [p2, '#e08a1e']].forEach(([p, col]) => {
+        ctx.beginPath(); ctx.arc(X(p), Y(lam), 5, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+      });
+      ctx.fillStyle = '#5d6a79'; ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('等微增率：IC₁ = IC₂ = λ', bx0, by1 + 2);
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  })();
+
+  /* =========================================================
+     01 PER-UNIT
+     ========================================================= */
+  (function perUnit() {
+    function update() {
+      const SB = +$('#sbRange').value, UB = +$('#ubRange').value;
+      const S = +$('#sRange').value, U = +$('#uRange').value, Z = +$('#zRange').value;
+      const IB = SB / (Math.sqrt(3) * UB);
+      const ZB = UB * UB / SB;
+      const I = S / (Math.sqrt(3) * U);
+      $('#sbVal').textContent = SB;
+      $('#ubVal').textContent = UB;
+      $('#sVal').textContent = S;
+      $('#uVal').textContent = U;
+      $('#zVal').textContent = Z.toFixed(1);
+      $('#rIB').innerHTML = `${IB.toFixed(3)} <small>kA</small>`;
+      $('#rZB').innerHTML = `${ZB.toFixed(1)} <small>Ω</small>`;
+      $('#puSReal').textContent = `${S.toFixed(1)} MVA`;
+      $('#puSBase').textContent = `${SB} MVA`;
+      $('#puS').textContent = (S / SB).toFixed(3);
+      $('#puUReal').textContent = `${U.toFixed(1)} kV`;
+      $('#puUBase').textContent = `${UB} kV`;
+      $('#puU').textContent = (U / UB).toFixed(4);
+      $('#puIReal').textContent = `${I.toFixed(3)} kA`;
+      $('#puIBase').textContent = `${IB.toFixed(3)} kA`;
+      $('#puI').textContent = (I / IB).toFixed(3);
+      $('#puZReal').textContent = `${Z.toFixed(1)} Ω`;
+      $('#puZBase').textContent = `${ZB.toFixed(1)} Ω`;
+      $('#puZ').textContent = (Z / ZB).toFixed(4);
+      $('#puPill').textContent = `S* = ${(S / SB).toFixed(3)}，U* = ${(U / UB).toFixed(3)}，I* = ${(I / IB).toFixed(3)}`;
+      const UB2 = UB * 110 / 220;
+      $('#puUB1').innerHTML = `U<tspan baseline-shift="sub" font-size="9">B1</tspan> = ${UB} kV`;
+      $('#puUB2').innerHTML = `U<tspan baseline-shift="sub" font-size="9">B2</tspan> = ${UB2.toFixed(1)} kV`;
+      $('#puK').textContent = `变压器标幺变比 k* = 1.000`;
+    }
+    ['sbRange', 'ubRange', 'sRange', 'uRange', 'zRange'].forEach(id => $('#' + id).addEventListener('input', update));
+
+    // animated dots on transformer diagram
+    const g = $('#puDots');
+    const dots = [];
+    for (let k = 0; k < 2; k++) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      el.setAttribute('r', '4'); el.setAttribute('fill', k ? '#e08a1e' : '#1f6fb2');
+      g.appendChild(el); dots.push({ el, off: k * 0.5 });
+    }
+    let t0 = performance.now();
+    function loop(now) {
+      const t = ((now - t0) / 1000) % 1;
+      dots.forEach((d, k) => {
+        const s = (t * 0.6 + d.off) % 1;
+        const x = 120 + (550 - 120) * s;
+        d.el.setAttribute('cx', x.toFixed(1));
+        d.el.setAttribute('cy', '90');
+      });
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    update();
+  })();
+
+  /* =========================================================
+     02 LINE (π model)
+     ========================================================= */
+  const LINE = { SB: 100, UB: 220, r0: 0.08, x0: 0.42, b0: 2.8e-6 };
+
+  function lineModel(l, P, Q) {
+    const R = LINE.r0 * l, X = LINE.x0 * l, B = LINE.b0 * l;
+    const ZB = LINE.UB * LINE.UB / LINE.SB;
+    const Zp = [R / ZB, X / ZB];
+    const Yp = [0, B * ZB];
+    const A = cadd([1, 0], cdiv(cmul(Zp, Yp), [2, 0]));
+    let V2 = [1, 0];
+    const Sp = [P / LINE.SB, Q / LINE.SB];
+    for (let k = 0; k < 80; k++) {
+      const I2 = cconj(cdiv(Sp, V2));
+      V2 = cdiv(csub([1, 0], cmul(Zp, I2)), A);
+    }
+    return { R, X, B, ZB, U2: cabs(V2), A };
+  }
+
+  (function lineSection() {
+    let l = 150, P = 80, Q = 30;
+    const seriesDots = [], shuntL = [], shuntR = [];
+    const gS = $('#seriesDots'), gL = $('#shuntDotsL'), gR = $('#shuntDotsR');
+    const mk = (parent, col) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      el.setAttribute('r', '3.6'); el.setAttribute('fill', col);
+      parent.appendChild(el); return el;
+    };
+    for (let k = 0; k < 5; k++) seriesDots.push({ el: mk(gS, '#e08a1e'), off: k / 5 });
+    for (let k = 0; k < 3; k++) { shuntL.push({ el: mk(gL, '#1f6fb2'), off: k / 3 }); shuntR.push({ el: mk(gR, '#1f6fb2'), off: k / 3 }); }
+
+    function drawCurve(curL) {
+      const cv = $('#vCurve'), ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const L0 = 58, R0 = W - 18, T0 = 18, B0 = H - 32;
+      const pMax = 200, yMin = 0.70, yMax = 1.10;
+      const X = p => L0 + (R0 - L0) * p / pMax;
+      const Y = u => B0 - (B0 - T0) * (u - yMin) / (yMax - yMin);
+      // grid
+      ctx.strokeStyle = 'rgba(15,42,71,.07)'; ctx.lineWidth = 1;
+      for (let u = 0.7; u <= 1.11; u += 0.05) {
+        ctx.beginPath(); ctx.moveTo(L0, Y(u)); ctx.lineTo(R0, Y(u)); ctx.stroke();
+        ctx.fillStyle = '#5d6a79'; ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(u.toFixed(2), L0 - 8, Y(u));
+      }
+      for (let p = 0; p <= 200; p += 50) {
+        ctx.beginPath(); ctx.moveTo(X(p), T0); ctx.lineTo(X(p), B0); ctx.stroke();
+        ctx.fillStyle = '#5d6a79'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(String(p), X(p), B0 + 6);
+      }
+      // axes
+      ctx.strokeStyle = '#9fabb8'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(L0, T0); ctx.lineTo(L0, B0); ctx.lineTo(R0, B0); ctx.stroke();
+      // nominal 1.0 line
+      ctx.strokeStyle = 'rgba(31,111,178,.5)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(L0, Y(1)); ctx.lineTo(R0, Y(1)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(31,111,178,.85)'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText('额定 1.00 pu', R0 - 6, Y(1) - 4);
+      // axis labels
+      ctx.fillStyle = '#5d6a79'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('|U₂| / pu', L0, T0 - 6);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText('P₂ / MW', R0 - 4, T0 + 6);
+      // curve
+      ctx.beginPath();
+      for (let p = 0; p <= 200; p += 5) {
+        const m = lineModel(curL, p, 0.4 * p);
+        const x = X(p), y = Y(clamp(m.U2, yMin, yMax));
+        if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#1f6fb2'; ctx.lineWidth = 2.4; ctx.stroke();
+      // current point
+      const cur = lineModel(curL, P, Q);
+      const cx = X(P), cy = Y(clamp(cur.U2, yMin, yMax));
+      ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#e08a1e'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#0f2a47'; ctx.font = '700 12px Consolas,"Courier New",monospace';
+      ctx.textAlign = cx > R0 - 70 ? 'right' : 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`U₂ = ${cur.U2.toFixed(3)} pu`, cx + (cx > R0 - 70 ? -10 : 10), cy - 8);
+      $('#curveNote').textContent = `l = ${curL} km`;
+    }
+
+    function update() {
+      const m = lineModel(l, P, Q);
+      const U2kV = m.U2 * LINE.UB;
+      const dev = (m.U2 - 1) * 100;
+      $('#lVal').textContent = l; $('#lpVal').textContent = P; $('#lqVal').textContent = Q;
+      $('#rR').innerHTML = `${m.R.toFixed(1)} <small>Ω</small>`;
+      $('#rX').innerHTML = `${m.X.toFixed(1)} <small>Ω</small>`;
+      $('#rU2').innerHTML = `${m.U2.toFixed(3)} <small>pu</small>`;
+      $('#rU2kV').innerHTML = `${U2kV.toFixed(1)} <small>kV</small>`;
+      $('#rDev').innerHTML = `${dev >= 0 ? '+' : '−'}${Math.abs(dev).toFixed(2)} <small>%</small>`;
+      $('#rQc').innerHTML = `${(m.U2 * m.U2 * LINE.UB * LINE.UB * m.B).toFixed(1)} <small>Mvar</small>`;
+      $('#lineR').textContent = `R = ${m.R.toFixed(1)} Ω`;
+      $('#lineX').textContent = `X = ${m.X.toFixed(1)} Ω`;
+      $('#lineU1').textContent = `首端 U₁ = 1.000 pu (${LINE.UB} kV)`;
+      $('#lineU2').textContent = `末端 U₂ = ${m.U2.toFixed(3)} pu (${U2kV.toFixed(1)} kV)`;
+      $('#lineBl').textContent = `B/2 = ${(m.B / 2).toExponential(2)} S`;
+      $('#lineBr').textContent = `B/2 = ${(m.B / 2).toExponential(2)} S`;
+      $('#lineLoad').textContent = `S₂ = ${P} + j${Q} MVA`;
+      const pill = $('#linePill');
+      pill.classList.remove('ok', 'bad', 'info');
+      if (P === 0 && Q === 0) {
+        pill.classList.add('info');
+        pill.textContent = `空载：对地电容充电使末端电压升高 ${m.U2 > 1 ? '+' : ''}${dev.toFixed(2)}%`;
+      } else if (m.U2 < 1) {
+        pill.classList.add('info');
+        pill.textContent = `负载：末端电压降落 ${Math.abs(dev).toFixed(2)}%`;
+      } else {
+        pill.classList.add('ok');
+        pill.textContent = `末端电压升高 ${dev.toFixed(2)}%`;
+      }
+      drawCurve(l);
+    }
+
+    $('#lRange').addEventListener('input', e => { l = +e.target.value; update(); });
+    $('#lpRange').addEventListener('input', e => { P = +e.target.value; update(); });
+    $('#lqRange').addEventListener('input', e => { Q = +e.target.value; update(); });
+    $('#btnNoLoad').addEventListener('click', () => {
+      P = 0; Q = 0; $('#lpRange').value = 0; $('#lqRange').value = 0; update();
+    });
+    $('#btnLoad').addEventListener('click', () => {
+      P = 80; Q = 30; $('#lpRange').value = 80; $('#lqRange').value = 30; update();
+    });
+
+    // dots
+    let t0 = performance.now();
+    function loop(now) {
+      const t = (now - t0) / 1000;
+      seriesDots.forEach((d, k) => {
+        const s = (t * 0.25 + d.off) % 1;
+        d.el.setAttribute('cx', (70 + (630 - 70) * s).toFixed(1));
+        d.el.setAttribute('cy', '110');
+      });
+      shuntL.forEach((d, k) => {
+        const s = (t * 0.6 + d.off) % 1;
+        d.el.setAttribute('cx', '70'); d.el.setAttribute('cy', (150 + 48 * s).toFixed(1));
+      });
+      shuntR.forEach((d, k) => {
+        const s = (t * 0.6 + d.off) % 1;
+        d.el.setAttribute('cx', '630'); d.el.setAttribute('cy', (150 + 48 * s).toFixed(1));
+      });
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    update();
+  })();
+
+  /* =========================================================
+     03 ECONOMIC DISPATCH
+     ========================================================= */
+  (function dispatch() {
+    const U1 = { a: 60, b: 4.0, c: 0.05, ic: 4.0, k: 0.10, pmin: 20, pmax: 150 };
+    const U2 = { a: 80, b: 10.0, c: 0.01, ic: 10.0, k: 0.02, pmin: 20, pmax: 160 };
+    const cost = (u, p) => u.a + u.b * p + u.c * p * p;
+    let PD = 220;
+
+    function solve(pd) {
+      let lo = 0, hi = 40;
+      for (let i = 0; i < 80; i++) {
+        const mid = (lo + hi) / 2;
+        const p1 = clamp((mid - U1.b) / U1.k, U1.pmin, U1.pmax);
+        const p2 = clamp((mid - U2.b) / U2.k, U2.pmin, U2.pmax);
+        if (p1 + p2 < pd) lo = mid; else hi = mid;
+      }
+      const lam = (lo + hi) / 2;
+      const p1 = clamp((lam - U1.b) / U1.k, U1.pmin, U1.pmax);
+      const p2 = clamp((lam - U2.b) / U2.k, U2.pmin, U2.pmax);
+      return { lam, p1, p2 };
+    }
+
+    function draw(lam, p1, p2) {
+      const cv = $('#dispatchCanvas'), ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const L0 = 58, R0 = W - 18, T0 = 26, B0 = H - 36;
+      const pMax = 200, yMax = 20;
+      const X = p => L0 + (R0 - L0) * p / pMax;
+      const Y = v => B0 - (B0 - T0) * v / yMax;
+      ctx.strokeStyle = 'rgba(15,42,71,.07)'; ctx.lineWidth = 1;
+      for (let v = 0; v <= 20; v += 5) {
+        ctx.beginPath(); ctx.moveTo(L0, Y(v)); ctx.lineTo(R0, Y(v)); ctx.stroke();
+        ctx.fillStyle = '#5d6a79'; ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(v), L0 - 8, Y(v));
+      }
+      for (let p = 0; p <= 200; p += 50) {
+        ctx.beginPath(); ctx.moveTo(X(p), T0); ctx.lineTo(X(p), B0); ctx.stroke();
+        ctx.fillStyle = '#5d6a79'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(String(p), X(p), B0 + 6);
+      }
+      ctx.strokeStyle = '#9fabb8'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(L0, T0); ctx.lineTo(L0, B0); ctx.lineTo(R0, B0); ctx.stroke();
+      ctx.fillStyle = '#5d6a79'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('IC / (元·MWh⁻¹)', L0, T0 - 6);
+      ctx.textAlign = 'right'; ctx.fillText('P / MW', R0 - 4, B0 - 8);
+
+      // IC lines
+      const drawLine = (u, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(X(0), Y(u.b)); ctx.lineTo(X(u.pmax), Y(u.b + u.k * u.pmax)); ctx.stroke();
+      };
+      drawLine(U1, '#1f6fb2'); drawLine(U2, '#e08a1e');
+
+      // lambda line
+      const ly = Y(clamp(lam, 0, yMax));
+      ctx.strokeStyle = 'rgba(194,65,45,.75)'; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(L0, ly); ctx.lineTo(R0, ly); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#c2412d'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(`λ = ${lam.toFixed(2)}`, L0 + 8, ly - 4);
+
+      // points
+      [[p1, '#1f6fb2', 'P₁'], [p2, '#e08a1e', 'P₂']].forEach(([p, col, name]) => {
+        const px = X(p), py = ly;
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(15,42,71,.25)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, B0); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = col; ctx.font = '700 11.5px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(`${name}=${p.toFixed(1)}`, px, B0 + 20);
+      });
+
+      // legend
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '12px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillStyle = '#1f6fb2'; ctx.fillText('IC₁ = 4 + 0.10·P₁', R0 - 130, T0);
+      ctx.fillStyle = '#e08a1e'; ctx.fillText('IC₂ = 10 + 0.02·P₂', R0 - 130, T0 + 18);
+    }
+
+    function update() {
+      const s = solve(PD);
+      const c1 = cost(U1, s.p1), c2 = cost(U2, s.p2), total = c1 + c2;
+      const pe = PD / 2;
+      const totalEq = cost(U1, pe) + cost(U2, pe);
+      const save = totalEq - total;
+      $('#pdVal').textContent = PD;
+      $('#rLam').innerHTML = `${s.lam.toFixed(2)} <small>元/MWh</small>`;
+      $('#rP1').innerHTML = `${s.p1.toFixed(1)} <small>MW</small>`;
+      $('#rP2').innerHTML = `${s.p2.toFixed(1)} <small>MW</small>`;
+      $('#rCost').innerHTML = `${total.toFixed(0)} <small>元/h</small>`;
+      $('#rCostEq').innerHTML = `${totalEq.toFixed(0)} <small>元/h</small>`;
+      $('#rSave').innerHTML = `${save.toFixed(1)} <small>元/h</small>`;
+      $('#bar1').style.width = `${(s.p1 / U1.pmax) * 100}%`;
+      $('#bar2').style.width = `${(s.p2 / U2.pmax) * 100}%`;
+      $('#bar1Text').textContent = `P₁ = ${s.p1.toFixed(1)} MW（限值 20–150）`;
+      $('#bar2Text').textContent = `P₂ = ${s.p2.toFixed(1)} MW（限值 20–160）`;
+      $('#dispNote').textContent = `总负荷 ${PD} MW`;
+      const pill = $('#dispPill');
+      pill.classList.remove('ok', 'bad', 'info');
+      if (s.p1 >= U1.pmax - 1e-6) {
+        pill.classList.add('info');
+        pill.textContent = '约束生效：机组 1 已达上限 150 MW，剩余负荷由机组 2 承担';
+      } else if (s.p2 >= U2.pmax - 1e-6) {
+        pill.classList.add('info');
+        pill.textContent = '约束生效：机组 2 已达上限 160 MW，剩余负荷由机组 1 承担';
+      } else if (s.p2 <= U2.pmin + 1e-6) {
+        pill.classList.add('info');
+        pill.textContent = '约束生效：机组 2 已达下限，剩余负荷由机组 1 承担';
+      } else {
+        pill.classList.add('ok');
+        pill.textContent = '无约束：IC₁ = IC₂ = λ，按等微增率分配';
+      }
+      draw(s.lam, s.p1, s.p2);
+    }
+
+    $('#pdRange').addEventListener('input', e => { PD = +e.target.value; update(); });
+    update();
+  })();
+
+  /* =========================================================
+     04 QUIZ
+     ========================================================= */
+  const QUIZ = [
+    {
+      q: '标幺值的定义是？',
+      opts: ['有名值乘以基准值', '有名值除以同单位的基准值', '基准值除以有名值', '同名值相减'],
+      ans: 1,
+      exp: '标幺值 = 有名值 / 基准值，且有名值与基准值必须同单位。'
+    },
+    {
+      q: '三相系统取 S_B = 100 MVA、U_B = 220 kV，则基准阻抗 Z_B = U_B²/S_B 为？',
+      opts: ['2.2 Ω', '48.4 Ω', '484 Ω', '4840 Ω'],
+      ans: 2,
+      exp: 'Z_B = 220² / 100 = 48400 / 100 = 484 Ω。'
+    },
+    {
+      q: '220/110 kV 变压器，若取 U_B1 = 220 kV、U_B2 = 110 kV，则其标幺变比为？',
+      opts: ['0.5', '1.0', '2.0', '4.0'],
+      ans: 1,
+      exp: 'k* = (220/110) / (220/110) = 1。基准电压按额定变比选取时，变压器标幺变比为 1，等值电路中可不画理想变压器。'
+    },
+    {
+      q: '长距离输电线路空载时，末端电压高于首端的主要原因是？',
+      opts: ['线路电阻消耗有功', '线路对地电容的充电电流产生容性无功，抬升电压', '线路电感引起电压降落', '负荷吸收无功'],
+      ans: 1,
+      exp: '空载时对地电容充电，容性充电电流在X上形成电压升高，即电容效应（费兰蒂效应）。'
+    },
+    {
+      q: '线路 Π 型等值电路中，两端并联支路各为多少？',
+      opts: ['全线电抗 X', '全线电纳 B', 'B/2', '电阻 R'],
+      ans: 2,
+      exp: '把线路总电纳 B 平均分配到两端，每端并联支路导纳为 jB/2。'
+    },
+    {
+      q: '两台机组忽略网损进行经济调度，使总费用最小的条件是？',
+      opts: ['各机组出力相等', '各机组耗量微增率相等，限值内 IC₁ = IC₂ = λ', '各机组效率相等', '各机组无功相等'],
+      ans: 1,
+      exp: '拉格朗日乘子法得到 dC₁/dP₁ = dC₂/dP₂ = λ；若某机组达到出力限值，固定在该限值，其余机组按等微增率分配。'
+    }
+  ];
+  (function renderQuiz() {
+    const wrap = $('#quizList');
+    let score = 0;
+    QUIZ.forEach((item, qi) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-item';
+      const q = document.createElement('div');
+      q.className = 'quiz-q';
+      q.textContent = `${qi + 1}. ${item.q}`;
+      box.appendChild(q);
+      const exp = document.createElement('div');
+      exp.className = 'explain';
+      exp.textContent = item.exp;
+      item.opts.forEach((txt, oi) => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'opt';
+        btn.textContent = `${String.fromCharCode(65 + oi)}. ${txt}`;
+        btn.addEventListener('click', () => {
+          if (box.dataset.done) return;
+          box.dataset.done = '1';
+          const buttons = $$('.opt', box);
+          buttons.forEach(b => { b.disabled = true; if (b === btn) b.classList.add(oi === item.ans ? 'correct' : 'wrong'); });
+          buttons[item.ans].classList.add('correct');
+          exp.classList.add('show');
+          if (oi === item.ans) score++;
+          $('#quizScore').textContent = score;
+        });
+        box.appendChild(btn);
+      });
+      box.appendChild(exp);
+      wrap.appendChild(box);
+    });
+  })();
+
+})();
+</script>
+</body>
+</html>
