@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>电力系统分析（稳态）· 动画图解</title>
+<style>
+  :root{
+    --paper:#f4f1ea;
+    --paper2:#ebe6da;
+    --card:#fffdf9;
+    --ink:#14202c;
+    --muted:#5d6a79;
+    --line:#e3ddd0;
+    --navy:#0f2a47;
+    --blue:#1f6fb2;
+    --cyan:#0ea5c6;
+    --amber:#e08a1e;
+    --good:#1f8a5b;
+    --bad:#c2412d;
+    --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);line-height:1.75;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  a{color:inherit}
+  .wrap{width:min(1180px,92vw);margin:0 auto}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;z-index:60;background:rgba(244,241,234,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.05em;font-size:15px}
+  .brand .bolt{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe08a,var(--amber));box-shadow:0 0 0 4px rgba(224,138,30,.14),0 6px 14px -6px rgba(224,138,30,.6);display:grid;place-items:center;font-size:14px;color:#fff}
+  .nav-links{display:flex;gap:28px;font-size:14px}
+  .nav-links a{text-decoration:none;color:var(--muted);padding:6px 0;border-bottom:2px solid transparent;transition:.2s}
+  .nav-links a:hover{color:var(--ink);border-color:var(--amber)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 58px;position:relative;overflow:hidden;background:radial-gradient(1200px 520px at 78% 8%,rgba(31,111,178,.10),transparent 62%),linear-gradient(180deg,var(--paper),var(--paper2))}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:46px;align-items:center}
+  .kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:18px}
+  h1{font-family:var(--serif);font-size:clamp(38px,4.6vw,58px);line-height:1.18;margin:0 0 22px;font-weight:700;letter-spacing:.01em}
+  h1 em{font-style:normal;color:var(--blue);position:relative;white-space:nowrap}
+  h1 em::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:8px;background:linear-gradient(90deg,rgba(224,138,30,.34),rgba(224,138,30,0));border-radius:4px;z-index:-1}
+  .hero p.lead{font-size:16.5px;color:var(--muted);max-width:33em}
+  .btn-row{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;font-size:14.5px;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.2s;font-family:inherit}
+  .btn.primary{background:var(--navy);color:#fff;box-shadow:0 14px 26px -14px rgba(15,42,71,.7)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 18px 30px -14px rgba(15,42,71,.75)}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--amber);color:var(--amber)}
+  .badges{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted)}
+  .hero-art{position:relative;background:linear-gradient(160deg,#fffdf9,#efe9dc);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 34px 60px -34px rgba(15,42,71,.35)}
+  .hero-art canvas{width:100%;height:auto;display:block;border-radius:14px}
+
+  /* ---------- sections ---------- */
+  .section{padding:84px 0;border-top:1px solid var(--line)}
+  .section.alt{background:#fbf9f4}
+  .sec-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:14px}
+  .sec-num{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--amber);padding-top:12px;flex:0 0 auto}
+  .sec-title h2{font-family:var(--serif);font-size:clamp(27px,3vw,37px);margin:0 0 6px;line-height:1.25}
+  .sec-title .sub{color:var(--muted);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase}
+  .lead{max-width:840px;color:var(--muted);font-size:16px}
+
+  /* ---------- cards & lab ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 24px 44px -34px rgba(15,42,71,.28)}
+  .lab{display:grid;grid-template-columns:1.32fr .88fr;gap:22px;margin-top:28px}
+  .stage{padding:14px 16px 12px}
+  .stage svg{width:100%;height:auto;display:block;font-family:var(--sans)}
+  .stage-cap{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend-dot{display:inline-flex;align-items:center;gap:5px}
+  .legend-dot i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .controls{display:grid;gap:14px;align-content:start}
+  .control{display:grid;gap:6px}
+  .control .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .control .row b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
+  input[type=range]{width:100%;height:26px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:#e5dfd2}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 2px 8px rgba(15,42,71,.35);margin-top:-7px}
+  input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:#e5dfd2}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--navy);border:3px solid #fff}
+  .btn-row-sm{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .btn.sm{padding:9px 15px;font-size:13px;border-radius:10px}
+  .btn.outline{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn.outline:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.dark{background:var(--blue);color:#fff;box-shadow:0 12px 22px -14px rgba(31,111,178,.8)}
+  .btn.dark:hover{background:#1a5e97}
+  .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .res{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fbf9f5}
+  .res .k{font-size:11px;letter-spacing:.06em;color:var(--muted)}
+  .res .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px;line-height:1.3}
+  .res .v small{font-size:11px;font-weight:500;color:var(--muted)}
+  .iterwrap{margin-top:2px}
+  .iterwrap table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+  .iterwrap th{font-weight:600;color:var(--muted);text-align:right;padding:4px 3px;border-bottom:1px solid var(--line);font-family:var(--sans);font-size:11px}
+  .iterwrap td{text-align:right;padding:4px 3px;border-bottom:1px dashed #ece5d8;font-variant-numeric:tabular-nums}
+  .iterwrap tr.active td{background:#fdf3e2}
+  .iterwrap tr:last-child td{border-bottom:none}
+  .status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;font-weight:600}
+  .status-pill.ok{background:#e7f5ed;color:var(--good)}
+  .status-pill.bad{background:#fbece9;color:var(--bad)}
+  .status-pill.info{background:#eaf2fa;color:var(--blue)}
+
+  svg .fline{stroke:#9fabb8;stroke-width:2.2;fill:none}
+  svg .bus{stroke:var(--navy);stroke-width:7;stroke-linecap:round}
+  svg .gsym{fill:#fff;stroke:var(--navy);stroke-width:2.4}
+  svg .sym{font-size:17px;font-weight:700;fill:var(--navy)}
+  svg .ptext{font-size:12px;fill:var(--muted)}
+  svg .vlabel{font-size:13px;font-weight:700;fill:var(--navy);font-variant-numeric:tabular-nums}
+  svg .flabel{font-size:11.5px;font-weight:600;fill:#8a5a12;font-family:var(--mono);paint-order:stroke;stroke:#fffdf9;stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+  svg .loadarrow{stroke:var(--navy);stroke-width:2.4;stroke-linecap:round}
+  svg .dot{fill:var(--amber)}
+
+  /* ---------- explain cards ---------- */
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+  .info h3{margin:0 0 8px;font-size:16px;letter-spacing:.01em}
+  .info p{margin:0 0 8px;font-size:14px;color:var(--muted);line-height:1.72}
+  .info p:last-child{margin-bottom:0}
+  .formula{font-family:"Cambria Math","Times New Roman",var(--serif);font-size:17px;background:#f7f3ea;border:1px dashed #d9cfba;border-radius:12px;padding:11px 14px;margin:10px 0 12px;overflow-x:auto;line-height:1.9}
+  .formula sub,.formula sup{font-size:.72em}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:6px;margin-right:6px}
+  .tag.balance{background:#eaf2fa;color:var(--blue)}
+  .tag.pv{background:#e7f5ed;color:var(--good)}
+  .tag.pq{background:#fdf1df;color:#a8640e}
+  table.kv{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  table.kv th{text-align:left;color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.06em;padding:6px 4px;border-bottom:1px solid var(--line)}
+  table.kv td{padding:7px 4px;border-bottom:1px dashed #ece5d8;font-size:12.5px}
+  table.kv tr:last-child td{border-bottom:none}
+  .matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-family:var(--mono);font-size:10.5px;background:#f9f6ef;border:1px solid var(--line);border-radius:12px;padding:10px 8px}
+  .matrix span{text-align:center;font-variant-numeric:tabular-nums;color:#3a4756;white-space:nowrap;letter-spacing:-.3px}
+  .matrix span i{font-style:normal;color:#7a8694;font-size:9px}
+
+  /* ---------- frequency ---------- */
+  .freq-grid{display:grid;grid-template-columns:1.42fr .88fr;gap:22px;margin-top:28px;align-items:start}
+  .chart-card{padding:16px 18px 10px}
+  #freqCanvas{width:100%;height:auto;display:block}
+  .freq-side{display:grid;gap:18px}
+  .dial-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+  #freqDial{width:100%;height:auto;display:block}
+  #rotor{width:100%;max-width:130px;height:auto;display:block;margin:0 auto}
+  .rotor-spin{transform-origin:60px 60px;animation:spin 2s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .freq-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);cursor:pointer;user-select:none}
+  .check input{width:16px;height:16px;accent-color:var(--blue)}
+
+  /* ---------- voltage ---------- */
+  .volt-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:22px;margin-top:28px}
+  .volt-left{display:grid;gap:22px}
+  #voltSvg{width:100%;height:auto;display:block}
+  #voltProfile{width:100%;height:auto;display:block}
+  .vlabel{font-size:13px;font-weight:700;fill:var(--navy)}
+  .chart-text{font-size:11.5px;fill:var(--muted)}
+
+  /* ---------- quiz ---------- */
+  .quiz-item{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff;margin-top:14px}
+  .quiz-q{font-size:15px;font-weight:600;margin-bottom:4px}
+  .opt{display:block;width:100%;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fbf9f5;margin-top:8px;cursor:pointer;font:inherit;font-size:13.5px;color:var(--ink);transition:.15s;line-height:1.5}
+  .opt:hover{border-color:var(--blue)}
+  .opt.correct{background:#e8f6ee;border-color:var(--good);font-weight:600}
+  .opt.wrong{background:#fbece9;border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .explain{margin-top:10px;font-size:13px;color:var(--muted);display:none;background:#f7f4ec;border-radius:10px;padding:9px 12px;line-height:1.6}
+  .explain.show{display:block}
+  .quiz-score{font-size:14px;color:var(--muted);margin-top:16px;font-weight:600}
+  .quiz-score b{color:var(--blue);font-size:18px;font-variant-numeric:tabular-nums}
+
+  footer{padding:52px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center;background:#fbf9f4}
+  footer .foot-title{font-family:var(--serif);font-size:19px;color:var(--ink);margin-bottom:8px;font-weight:700}
+
+  @media (max-width:980px){
+    .hero-grid,.lab,.grid3,.grid2,.freq-grid,.volt-grid{grid-template-columns:1fr}
+    .nav-links{display:none}
+    .hero{padding:40px 0 36px}
+    .section{padding:60px 0}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand"><span class="bolt">⚡</span><span>电网 · 稳态</span></div>
+    <div class="nav-links">
+      <a href="#flow">潮流计算</a>
+      <a href="#freq">频率调整</a>
+      <a href="#volt">电压调整</a>
+      <a href="#quiz">随堂小测</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker">Power System Analysis · Steady State</div>
+      <h1>电，如何从发电机<br>抵达<em>每一盏灯</em>？</h1>
+      <p class="lead">电力系统稳态分析关心的是：当负荷确定之后，各节点的电压幅值与相角是多少，线路上的功率往哪里流、流了多少，频率和电压又靠什么稳住。下面三个互动实验，把这些公式变成看得见的动画。</p>
+      <div class="btn-row">
+        <a class="btn primary" href="#flow">开始探索 ↓</a>
+        <a class="btn ghost" href="#quiz">直接做小测</a>
+      </div>
+      <div class="badges">
+        <span class="badge">潮流计算 · 牛顿-拉夫逊法</span>
+        <span class="badge">一次 / 二次调频</span>
+        <span class="badge">无功补偿与调压</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <canvas id="heroCanvas" width="720" height="520" aria-label="电力系统能量流动示意图"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 01 FLOW ============ -->
+<section class="section" id="flow">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">01 /</div>
+      <div class="sec-title">
+        <h2>潮流计算：把网络里的电压、相角算出来</h2>
+        <div class="sub">Power Flow · Y-bus · Newton–Raphson</div>
+      </div>
+    </div>
+    <p class="lead">潮流计算是稳态分析的核心。已知各节点的负荷功率和部分节点的电压，求全网节点电压的幅值与相角，再由网络方程得到每条线路的功率分布与损耗。下面是一台三节点环网的实时计算实验台：节点 ① 为平衡节点，节点 ② 为 PV 节点，节点 ③ 为 PQ 负荷节点。</p>
+
+    <div class="lab">
+      <div class="card stage">
+        <svg id="flowSvg" viewBox="0 0 720 450" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#0f2a47"/>
+            </marker>
+          </defs>
+          <!-- lines -->
+          <line id="ln12" x1="140" y1="300" x2="140" y2="140" class="fline"/>
+          <line id="ln23" x1="140" y1="95" x2="560" y2="185" class="fline"/>
+          <line id="ln13" x1="140" y1="345" x2="560" y2="245" class="fline"/>
+          <g id="dots12"></g><g id="dots13"></g><g id="dots23"></g>
+          <!-- generator 1 (slack) -->
+          <line x1="96" y1="345" x2="140" y2="345" class="fline"/>
+          <circle cx="70" cy="345" r="26" class="gsym"/>
+          <text x="70" y="352" text-anchor="middle" class="sym">G</text>
+          <text x="70" y="392" text-anchor="middle" class="ptext">平衡机组</text>
+          <!-- generator 2 (PV) -->
+          <line x1="96" y1="95" x2="140" y2="95" class="fline"/>
+          <circle cx="70" cy="95" r="26" class="gsym"/>
+          <text x="70" y="102" text-anchor="middle" class="sym">G</text>
+          <text x="70" y="142" text-anchor="middle" class="ptext">PV 机组</text>
+          <!-- bus bars -->
+          <line x1="140" y1="300" x2="140" y2="390" class="bus"/>
+          <line x1="140" y1="50" x2="140" y2="140" class="bus"/>
+          <line x1="560" y1="170" x2="560" y2="260" class="bus"/>
+          <!-- load arrow -->
+          <line x1="560" y1="260" x2="560" y2="315" class="loadarrow" marker-end="url(#arr)"/>
+          <text id="loadTxt" x="560" y="340" text-anchor="middle" class="ptext">负荷</text>
+          <!-- bus labels -->
+          <text id="bus1Label" x="150" y="420" text-anchor="middle" class="vlabel">① 1.05∠0.00°</text>
+          <text id="bus2Label" x="140" y="34" text-anchor="middle" class="vlabel">② 1.02∠0.00°</text>
+          <text id="bus3Label" x="578" y="218" text-anchor="start" class="vlabel">③ 1.000∠0.00°</text>
+          <!-- flow labels -->
+          <text id="f12" x="128" y="226" text-anchor="end" class="flabel">0.000+j0.000</text>
+          <text id="f23" x="350" y="128" text-anchor="middle" class="flabel">0.000+j0.000</text>
+          <text id="f13" x="350" y="288" text-anchor="middle" class="flabel">0.000+j0.000</text>
+        </svg>
+        <div class="stage-cap">
+          <span>基准值：S<sub>B</sub> = 100 MVA，U<sub>B</sub> = 110 kV，Z<sub>B</sub> = 121 Ω</span>
+          <span>
+            <span class="legend-dot"><i style="background:#e08a1e"></i>功率流动</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="card controls">
+        <div class="control">
+          <div class="row"><span>PQ 负荷有功 P₃</span><b><span id="pLoadVal">1.20</span> pu</b></div>
+          <input id="pLoad" type="range" min="0.8" max="1.6" step="0.05" value="1.2">
+        </div>
+        <div class="control">
+          <div class="row"><span>PQ 负荷无功 Q₃</span><b><span id="qLoadVal">0.60</span> pu</b></div>
+          <input id="qLoad" type="range" min="0.2" max="0.8" step="0.05" value="0.6">
+        </div>
+        <div class="control">
+          <div class="row"><span>PV 机组有功 P₂</span><b><span id="pPVVal">0.60</span> pu</b></div>
+          <input id="pPV" type="range" min="0.3" max="1.0" step="0.05" value="0.6">
+        </div>
+        <div class="btn-row-sm">
+          <button id="btnNR" class="btn sm dark" type="button">▶ 牛顿迭代演示</button>
+          <button id="btnReset" class="btn sm outline" type="button">重置</button>
+        </div>
+        <div class="results">
+          <div class="res"><div class="k">节点 ② 电压 |U₂|∠θ₂</div><div class="v" id="rU2">—</div></div>
+          <div class="res"><div class="k">节点 ③ 电压 |U₃|∠θ₃</div><div class="v" id="rU3">—</div></div>
+          <div class="res"><div class="k">平衡节点注入 P₁ / Q₁</div><div class="v" id="rP1">—</div></div>
+          <div class="res"><div class="k">有功网损 / 迭代次数</div><div class="v" id="rLoss">—</div></div>
+        </div>
+        <div class="iterwrap">
+          <table>
+            <thead><tr><th>k</th><th>ΔP₂</th><th>ΔP₃</th><th>ΔQ₃</th><th>max|Δ|</th></tr></thead>
+            <tbody id="iterBody"></tbody>
+          </table>
+        </div>
+        <div><span id="convPill" class="status-pill info">等待计算</span></div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card info">
+        <h3>节点功率方程</h3>
+        <div class="formula">I<sub>i</sub> = Σ<sub>j</sub> Y<sub>ij</sub> U<sub>j</sub><br>S<sub>i</sub> = U<sub>i</sub> Σ<sub>j</sub> Y<sub>ij</sub><sup>*</sup> U<sub>j</sub><sup>*</sup> = P<sub>i</sub> + jQ<sub>i</sub></div>
+        <p>节点导纳矩阵 Y 由线路阻抗生成：对角元是自导纳，非对角元是互导纳的负值，且 Y 对称。</p>
+        <p><b>节点分类：</b></p>
+        <table class="kv">
+          <tr><th>类型</th><th>已知量</th><th>待求量</th></tr>
+          <tr><td><span class="tag balance">平衡</span>①</td><td>|U|、δ</td><td>P、Q</td></tr>
+          <tr><td><span class="tag pv">PV</span>②</td><td>P、|U|</td><td>Q、δ</td></tr>
+          <tr><td><span class="tag pq">PQ</span>③</td><td>P、Q</td><td>|U|、δ</td></tr>
+        </table>
+      </div>
+      <div class="card info">
+        <h3>牛顿-拉夫逊法</h3>
+        <div class="formula">ΔP<sub>i</sub> = P<sub>i</sub><sup>spec</sup> − P<sub>i</sub><sup>calc</sup><br>ΔQ<sub>i</sub> = Q<sub>i</sub><sup>spec</sup> − Q<sub>i</sub><sup>calc</sup><br>J · Δx = ΔW → x ← x + Δx</div>
+        <p>本系统未知量为 θ₂、θ₃、|U₃|，每一步解一个 3×3 雅可比矩阵方程。收敛判据 max|ΔW| &lt; 10⁻⁶ pu，一般 4–5 步即可收敛。</p>
+        <p>右侧迭代表实时记录每一步的最大不平衡量，可以看到误差呈平方级下降。</p>
+      </div>
+      <div class="card info">
+        <h3>节点导纳矩阵 Y</h3>
+        <div class="matrix" id="ybus"></div>
+        <p style="margin-top:10px">标幺值下线路阻抗为 z<sub>12</sub>=0.02+j0.06，z<sub>13</sub>=0.03+j0.09，z<sub>23</sub>=0.025+j0.075。</p>
+        <p>例如 Y<sub>11</sub> = y<sub>12</sub>+y<sub>13</sub> = 8.333 − j25.000，Y<sub>12</sub> = −y<sub>12</sub> = −5.000 + j15.000。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 FREQUENCY ============ -->
+<section class="section alt" id="freq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">02 /</div>
+      <div class="sec-title">
+        <h2>频率调整：让发电机跟住负荷</h2>
+        <div class="sub">Primary &amp; Secondary Frequency Control</div>
+      </div>
+    </div>
+    <p class="lead">负荷突然增加时，频率会先下降。调速器随频率变化自动增发功率——这叫一次调频，它是有差调节，频率稳定在一个略低于 50 Hz 的新值；随后二次调频（调频器）动作，把频率拉回 50 Hz。拖动滑块改变负荷冲击，观察频率曲线、转速表与两台机组出力的变化。</p>
+
+    <div class="freq-grid">
+      <div class="card chart-card">
+        <canvas id="freqCanvas" width="900" height="380"></canvas>
+        <div class="stage-cap">
+          <span>系统：两台 400 MW 机组（调差系数 4% / 5%），负荷 500 MW</span>
+          <span>K<sub>L</sub> = 15 MW/Hz</span>
+        </div>
+      </div>
+      <div class="freq-side">
+        <div class="card">
+          <div class="dial-row">
+            <svg id="freqDial" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+              <path d="M49 77 A82 82 0 0 1 191 77" fill="none" stroke="#e5dfd2" stroke-width="9" stroke-linecap="round"/>
+              <g id="dialTicks"></g>
+              <line id="needle" x1="120" y1="118" x2="120" y2="38" stroke="#e08a1e" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="120" cy="118" r="9" fill="#0f2a47"/>
+              <text id="freqDialVal" x="120" y="148" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#0f2a47;font-variant-numeric:tabular-nums">50.00 Hz</text>
+              <text x="40" y="92" text-anchor="middle" style="font-size:10px;fill:#5d6a79">49.5</text>
+              <text x="200" y="92" text-anchor="middle" style="font-size:10px;fill:#5d6a79">50.5</text>
+            </svg>
+            <div>
+              <svg id="rotor" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#0f2a47" stroke-width="3"/>
+                <g id="rotorSpin" class="rotor-spin">
+                  <rect x="53" y="20" width="14" height="40" rx="6" fill="#e08a1e"/>
+                  <rect x="53" y="60" width="14" height="40" rx="6" fill="#1f6fb2"/>
+                </g>
+                <circle cx="60" cy="60" r="9" fill="#0f2a47"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="card controls">
+          <div class="control">
+            <div class="row"><span>负荷突增 ΔP<sub>L</sub></span><b><span id="dPVal">120</span> MW</b></div>
+            <input id="dP" type="range" min="0" max="160" step="5" value="120">
+          </div>
+          <label class="check"><input id="secOn" type="checkbox" checked> 投入二次调频（把频率拉回 50 Hz）</label>
+          <div class="btn-row-sm">
+            <button id="btnReplayFreq" class="btn sm dark" type="button">↻ 重新演示</button>
+          </div>
+        </div>
+        <div class="freq-cards">
+          <div class="res"><div class="k">当前频率</div><div class="v" id="fNow">50.00 <small>Hz</small></div></div>
+          <div class="res"><div class="k">一次调频稳态频率</div><div class="v" id="fPrimary">—</div></div>
+          <div class="res"><div class="k">机组 G₁ 出力</div><div class="v" id="g1Now">—</div></div>
+          <div class="res"><div class="k">机组 G₂ 出力</div><div class="v" id="g2Now">—</div></div>
+          <div class="res"><div class="k">负荷（计及频率效应）</div><div class="v" id="loadNow">—</div></div>
+          <div class="res"><div class="k">最终频率</div><div class="v" id="fFinal">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card info">
+        <h3>一次调频：有差调节</h3>
+        <div class="formula">K<sub>G</sub> = P<sub>GN</sub> / (f<sub>N</sub> · δ)<br>Δf = − ΔP<sub>L</sub> / (ΣK<sub>G</sub> + K<sub>L</sub>)</div>
+        <p>机组功率—频率特性下垂，斜率由调差系数 δ 决定。本例 K<sub>G1</sub>=400/(50×0.04)=200 MW/Hz，K<sub>G2</sub>=400/(50×0.05)=160 MW/Hz。负荷突增 120 MW 时频率下降 0.32 Hz，两台机组按 K<sub>G</sub> 比例分担增量。</p>
+      </div>
+      <div class="card info">
+        <h3>二次调频：无差调节</h3>
+        <div class="formula">Δf = (ΔP<sub>S</sub> − ΔP<sub>L</sub>) / (ΣK<sub>G</sub> + K<sub>L</sub>)</div>
+        <p>二次调频通过调频器上移调速器的功率设定值 ΔP<sub>S</sub> = ΔP<sub>L</sub>，使 Δf → 0，频率最终稳定在 50 Hz，机组总出力恰好跟上新的负荷水平。图中 4.2 s 处二次调频投入，二次增量按 K<sub>G</sub> 比例分配。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 VOLTAGE ============ -->
+<section class="section" id="volt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">03 /</div>
+      <div class="sec-title">
+        <h2>电压调整：无功功率搬对了，电压才稳</h2>
+        <div class="sub">Reactive Power · Voltage Drop · Capacitor Compensation</div>
+      </div>
+    </div>
+    <p class="lead">线路电压降落主要由 P·R + Q·X 决定。感性无功流得越远，末端电压越低。末端并联电容器就地向负荷提供无功，减少线路上的无功流动，从而抬高末端电压。拖动三个滑块，看看末端电压怎么变。</p>
+
+    <div class="volt-grid">
+      <div class="volt-left">
+        <div class="card stage">
+          <svg id="voltSvg" viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10z" fill="#0f2a47"/>
+              </marker>
+            </defs>
+            <!-- line -->
+            <line x1="70" y1="95" x2="520" y2="95" class="fline"/>
+            <g id="vDotsP"></g>
+            <g id="vDotsQ"></g>
+            <!-- buses -->
+            <line x1="70" y1="55" x2="70" y2="135" class="bus"/>
+            <line x1="520" y1="55" x2="520" y2="135" class="bus"/>
+            <!-- sending / receiving labels -->
+            <text id="vFeederU1" x="70" y="40" text-anchor="middle" class="vlabel">首端 U₁ = 10.50 kV</text>
+            <text id="vFeederU2" x="520" y="40" text-anchor="middle" class="vlabel">末端 U₂ = 9.62 kV</text>
+            <text x="295" y="78" text-anchor="middle" class="ptext">线路 R = 1.2 Ω，X = 2.0 Ω</text>
+            <!-- load -->
+            <line x1="520" y1="135" x2="520" y2="180" class="loadarrow" marker-end="url(#arrV)"/>
+            <text id="vLoadTxt" x="520" y="206" text-anchor="middle" class="ptext">负荷 P + jQ</text>
+            <!-- capacitor branch -->
+            <line x1="520" y1="95" x2="610" y2="95" class="fline"/>
+            <line x1="610" y1="95" x2="610" y2="142" class="fline"/>
+            <line x1="590" y1="142" x2="630" y2="142" stroke="#1f6fb2" stroke-width="3"/>
+            <line x1="590" y1="152" x2="630" y2="152" stroke="#1f6fb2" stroke-width="3"/>
+            <line x1="610" y1="152" x2="610" y2="176" class="fline"/>
+            <line x1="595" y1="176" x2="625" y2="176" stroke="#0f2a47" stroke-width="2"/>
+            <line x1="600" y1="181" x2="620" y2="181" stroke="#0f2a47" stroke-width="2"/>
+            <line x1="605" y1="186" x2="615" y2="186" stroke="#0f2a47" stroke-width="2"/>
+            <text id="vQcLabel" x="610" y="220" text-anchor="middle" class="ptext">Qc = 0.0 Mvar</text>
+          </svg>
+          <div class="stage-cap">
+            <span>10 kV 线路末端电压水平</span>
+            <span>
+              <span class="legend-dot"><i style="background:#e08a1e"></i>有功 P</span>
+              <span class="legend-dot"><i style="background:#1f6fb2"></i>无功 Q</span>
+            </span>
+          </div>
+        </div>
+        <div class="card stage">
+          <svg id="voltProfile" viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+            <!-- drawn by JS -->
+          </svg>
+        </div>
+      </div>
+
+      <div class="card controls">
+        <div class="control">
+          <div class="row"><span>负荷有功 P</span><b><span id="vPVal">4.0</span> MW</b></div>
+          <input id="vP" type="range" min="1" max="6" step="0.1" value="4">
+        </div>
+        <div class="control">
+          <div class="row"><span>负荷无功 Q</span><b><span id="vQVal">2.0</span> Mvar</b></div>
+          <input id="vQ" type="range" min="0" max="4" step="0.1" value="2">
+        </div>
+        <div class="control">
+          <div class="row"><span>并联电容补偿 Qc</span><b><span id="vQcVal">0.0</span> Mvar</b></div>
+          <input id="vQc" type="range" min="0" max="4" step="0.1" value="0">
+        </div>
+        <div class="results">
+          <div class="res"><div class="k">电压降落纵分量 ΔU</div><div class="v" id="vDrop">—</div></div>
+          <div class="res"><div class="k">末端电压 U₂</div><div class="v" id="vU2">—</div></div>
+          <div class="res"><div class="k">电压偏移</div><div class="v" id="vDev">—</div></div>
+          <div class="res"><div class="k">线路无功流量 Q−Qc</div><div class="v" id="vQflow">—</div></div>
+        </div>
+        <div class="control">
+          <div class="row"><span>电压质量判定（10 kV ±7%）</span><span id="vStatus"></span></div>
+        </div>
+        <div class="formula" style="margin:2px 0 0">ΔU = (P·R + Q<sub>线</sub>·X) / U<sub>N</sub><br>U₂ = U₁ − ΔU</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card info">
+        <h3>为什么会“电压降落”</h3>
+        <div class="formula">ΔU = (P·R + Q·X) / U<sub>N</sub><br>δU = (P·X − Q·R) / U<sub>N</sub></div>
+        <p>纵分量 ΔU 引起电压幅值变化，横分量 δU 主要引起相角变化。感性的 Q 在有 X 的线路上流动，就会造成可观的电压降落。低压线路中 R 不可忽略，P 也会显著推高 ΔU。</p>
+      </div>
+      <div class="card info">
+        <h3>并联电容器为什么能抬电压</h3>
+        <p>容性无功抵消负荷的感性无功：线路上的无功流量从 Q 降为 Q − Qc，ΔU 随之减小，末端电压 U₂ 升高。它还能减少线路电流和无功损耗。</p>
+        <p>若 Qc 过大，会发生<strong>容性无功倒送</strong>——蓝色无功箭头反向流动，电压也可能超过上限。所以补偿要“就地平衡、不宜过补偿”。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 QUIZ ============ -->
+<section class="section alt" id="quiz">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">04 /</div>
+      <div class="sec-title">
+        <h2>随堂小测</h2>
+        <div class="sub">Quick Check</div>
+      </div>
+    </div>
+    <p class="lead">5 道题，点击选项立即判定，看看三个知识点记住了多少。</p>
+    <div id="quizList"></div>
+    <div class="quiz-score">得分：<b id="quizScore">0</b> / 5</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-title">电，从发电机到灯 —— 一场关于稳态的旅程</div>
+    <div>电力系统分析（稳态）· 交互式动画图解</div>
+    <div style="margin-top:8px">页面全部动画由 HTML5 Canvas / SVG 实时计算绘制，纯静态、无需联网。</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const clamp = (v,a,b) => Math.min(b, Math.max(a,v));
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /* =========================================================
+     HERO animation (canvas)
+     ========================================================= */
+  (function hero(){
+    const cv = $('#heroCanvas');
+    if(!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = 720, H = 520;
+
+    function rr(x,y,w,h,r){
+      ctx.beginPath();
+      ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+      ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+    }
+    function badge(x,y,text){
+      ctx.font = '600 13px Consolas, "Courier New", monospace';
+      const w = ctx.measureText(text).width + 22;
+      rr(x,y,w,28,14);
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(15,42,71,.12)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#0f2a47'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ctx.fillText(text, x+11, y+15);
+    }
+    function drawSeg(path, time, speed, count){
+      // path: array of points
+      let total = 0; const segs = [];
+      for(let i=0;i<path.length-1;i++){
+        const a = path[i], b = path[i+1];
+        const len = Math.hypot(b[0]-a[0], b[1]-a[1]);
+        segs.push({a,b,len,start:total}); total += len;
+      }
+      for(let k=0;k<count;k++){
+        let s = ((time*speed + k/count*total) % total + total) % total;
+        let seg = segs[segs.length-1];
+        for(const sg of segs){ if(s <= sg.start + sg.len){ seg = sg; break; } }
+        const u = (s - seg.start) / seg.len;
+        const x = seg.a[0] + (seg.b[0]-seg.a[0])*u;
+        const y = seg.a[1] + (seg.b[1]-seg.a[1])*u;
+        ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI*2);
+        ctx.fillStyle = '#e08a1e'; ctx.shadowColor = 'rgba(224,138,30,.9)'; ctx.shadowBlur = 12;
+        ctx.fill(); ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI*2);
+        ctx.fillStyle = '#fff6dc'; ctx.fill();
+      }
+    }
+    function draw(time){
+      ctx.clearRect(0,0,W,H);
+      // background grid
+      ctx.strokeStyle = 'rgba(15,42,71,.045)'; ctx.lineWidth = 1;
+      for(let x=0; x<=W; x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+      for(let y=0; y<=H; y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+      // warm glow
+      const g = ctx.createRadialGradient(360,300,20,360,300,300);
+      g.addColorStop(0,'rgba(224,138,30,.10)'); g.addColorStop(1,'rgba(224,138,30,0)');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+      // bus bar
+      ctx.strokeStyle = '#0f2a47'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(330,110); ctx.lineTo(330,420); ctx.stroke();
+
+      // wires
+      ctx.strokeStyle = '#8fa0b3'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(170,330); ctx.lineTo(252,330); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(252,330); ctx.lineTo(330,330); ctx.stroke();
+      // feeder
+      const feed = [[330,230],[480,230],[520,260]];
+      ctx.beginPath(); ctx.moveTo(feed[0][0],feed[0][1]);
+      for(let i=1;i<feed.length;i++) ctx.lineTo(feed[i][0],feed[i][1]);
+      ctx.stroke();
+
+      // generator
+      ctx.beginPath(); ctx.arc(120,330,50,0,Math.PI*2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.strokeStyle = '#0f2a47'; ctx.lineWidth = 3; ctx.stroke();
+      // rotor
+      ctx.save(); ctx.translate(120,330); ctx.rotate(time*1.1);
+      ctx.beginPath(); ctx.arc(0,0,32,0,Math.PI*2); ctx.fillStyle = '#eef4fa'; ctx.fill();
+      ctx.fillStyle = '#e08a1e'; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,30,-Math.PI/2,Math.PI/2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#1f6fb2'; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,30,Math.PI/2,Math.PI*1.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0,0,9,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(120,330,3,0,Math.PI*2); ctx.fillStyle = '#0f2a47'; ctx.fill();
+      ctx.fillStyle = '#0f2a47'; ctx.font = '700 16px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('发电机', 120, 410);
+
+      // transformer (two circles)
+      ctx.lineWidth = 3; ctx.strokeStyle = '#0f2a47';
+      ctx.beginPath(); ctx.arc(198,330,22,0,Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(236,330,22,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle = '#0f2a47'; ctx.font = '600 13px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText('升压变', 217, 390);
+
+      // city / load
+      const buildings = [
+        [490,300,46,90,'#dfe7f0'], [542,270,38,120,'#e9eef5'], [586,310,40,80,'#dfe7f0'], [632,286,44,104,'#e9eef5']
+      ];
+      let bx = 470, by = 420;
+      ctx.strokeStyle = '#0f2a47'; ctx.lineWidth = 3;
+      for(const [x,y,w,h,fill] of buildings){
+        ctx.fillStyle = fill; ctx.fillRect(x,y,w,h);
+        ctx.strokeRect(x,y,w,h);
+        // windows
+        ctx.fillStyle = ((Math.floor(time*2)+x)%7===0) ? '#ffd66e' : '#fff';
+        for(let wy=y+12; wy<y+h-10; wy+=18){
+          for(let wx=x+8; wx<x+w-8; wx+=14){
+            const lit = ((Math.floor(time*1.5)+wx*3+wy*7)%5===0);
+            ctx.fillStyle = lit ? '#ffcf5c' : '#ffffff';
+            ctx.fillRect(wx, wy, 7, 9);
+          }
+        }
+      }
+      ctx.strokeStyle = '#0f2a47'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(462,420); ctx.lineTo(692,420); ctx.stroke();
+      ctx.fillStyle = '#0f2a47'; ctx.font = '700 15px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText('负荷 · 城市', 575, 452);
+
+      // transmission label
+      ctx.fillStyle = '#5d6a79'; ctx.font = '600 12px Consolas, "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('500 kV 输电线路', 410, 208);
+
+      // energy particles
+      drawSeg([[170,330],[198,330],[236,330],[330,330]], time, 95, 5);
+      drawSeg(feed, time, 80, 4);
+
+      // badges
+      badge(24, 120, 'f = 50.00 Hz');
+      badge(360, 96, 'U = 1.05 \u22200\u00b0 pu');
+      // small pulse at load
+      const pr = 6 + Math.sin(time*3)*2;
+      ctx.beginPath(); ctx.arc(575, 420, pr, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(224,138,30,.35)'; ctx.fill();
+    }
+    let t0 = performance.now();
+    function loop(now){ draw((now - t0)/1000); requestAnimationFrame(loop); }
+    requestAnimationFrame(loop);
+  })();
+
+  /* =========================================================
+     FLOW: 3-bus power flow + Newton-Raphson animation
+     ========================================================= */
+  const ELINES = [
+    {i:0,j:1,z:[0.02,0.06], el:'ln12', dots:'dots12', lab:'f12', a:[140,300], b:[140,140]},
+    {i:0,j:2,z:[0.03,0.09], el:'ln13', dots:'dots13', lab:'f13', a:[140,345], b:[560,245]},
+    {i:1,j:2,z:[0.025,0.075], el:'ln23', dots:'dots23', lab:'f23', a:[140,95], b:[560,185]}
+  ];
+  const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+  const csub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+  const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]];
+  const cconj=(a)=>[a[0],-a[1]];
+  const cinv=(a)=>{ const d=a[0]*a[0]+a[1]*a[1]; return [a[0]/d,-a[1]/d]; };
+  const cabs=(a)=>Math.hypot(a[0],a[1]);
+
+  function buildY(){
+    const Z = [[[0,0],[0,0],[0,0]],[[0,0],[0,0],[0,0]],[[0,0],[0,0],[0,0]]];
+    for(const L of ELINES){
+      const y = cinv(L.z);
+      const {i,j} = L;
+      Z[i][i]=cadd(Z[i][i],y); Z[j][j]=cadd(Z[j][j],y);
+      Z[i][j]=csub(Z[i][j],y); Z[j][i]=csub(Z[j][i],y);
+    }
+    return Z;
+  }
+  const YBUS = buildY();
+
+  function calcS(V){
+    const I = V.map((_,i)=>{
+      let re=0, im=0;
+      for(let j=0;j<3;j++){
+        const y=YBUS[i][j], v=V[j];
+        re += y[0]*v[0] - y[1]*v[1];
+        im += y[0]*v[1] + y[1]*v[0];
+      }
+      return [re,im];
+    });
+    return V.map((v,i)=>{
+      const Iv=I[i];
+      return [v[0]*Iv[0]+v[1]*Iv[1], v[1]*Iv[0]-v[0]*Iv[1]];
+    });
+  }
+  function makeV(x){
+    return [
+      [1.05,0],
+      [1.02*Math.cos(x[0]), 1.02*Math.sin(x[0])],
+      [x[2]*Math.cos(x[1]), x[2]*Math.sin(x[1])]
+    ];
+  }
+  function solve3(A, b){
+    // Gaussian elimination with partial pivoting
+    const M = [[...A[0], b[0]],[...A[1], b[1]],[...A[2], b[2]]];
+    for(let col=0; col<3; col++){
+      let piv = col;
+      for(let r=col+1; r<3; r++) if(Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      [M[col],M[piv]] = [M[piv],M[col]];
+      const d = M[col][col];
+      for(let r=col+1; r<3; r++){
+        const f = M[r][col] / d;
+        for(let c=col; c<4; c++) M[r][c] -= f*M[col][c];
+      }
+    }
+    const x = [0,0,0];
+    for(let r=2; r>=0; r--){
+      let s = M[r][3];
+      for(let c=r+1; c<3; c++) s -= M[r][c]*x[c];
+      x[r] = s / M[r][r];
+    }
+    return x;
+  }
+  function flowSolve(P2, P3, Q3){
+    const U1=1.05, U2=1.02;
+    const mis = x => {
+      const V = makeV(x);
+      const S = calcS(V);
+      return [S[1][0] - P2, S[2][0] + P3, S[2][1] + Q3];
+    };
+    let x = [0,0,1];
+    const hist = [{x:x.slice(), f:mis(x)}];
+    let it=0, conv=false;
+    while(it < 15){
+      const F = mis(x);
+      const m = Math.max(Math.abs(F[0]),Math.abs(F[1]),Math.abs(F[2]));
+      if(m < 1e-6){ conv=true; break; }
+      const J = [[0,0,0],[0,0,0],[0,0,0]];
+      const eps = 1e-6;
+      for(let k=0;k<3;k++){
+        const xp = x.slice(); xp[k] += eps;
+        const Fp = mis(xp);
+        for(let r=0;r<3;r++) J[r][k] = (Fp[r]-F[r])/eps;
+      }
+      const dx = solve3(J, F.map(v=>-v));
+      x = x.map((v,i)=>v+dx[i]);
+      it++;
+      hist.push({x:x.slice(), f:mis(x)});
+    }
+    return {hist, it, conv, x};
+  }
+
+  function lineFlow(V, i, j, z){
+    const y = cinv(z);
+    const dv = csub(V[i], V[j]);
+    return cmul(V[i], cconj(cmul(dv, y)));
+  }
+
+  const flow = {
+    P2:0.6, P3:1.2, Q3:0.6,
+    hist:null, animIdx:-1, timer:null, converged:false
+  };
+  const dotEls = {};
+
+  function buildDots(){
+    for(const L of ELINES){
+      const g = document.getElementById(L.dots);
+      const arr = [];
+      for(let k=0;k<4;k++){
+        const c = document.createElementNS(NS,'circle');
+        c.setAttribute('r','4.2'); c.setAttribute('class','dot');
+        g.appendChild(c); arr.push(c);
+      }
+      dotEls[L.lab] = arr;
+    }
+  }
+  buildDots();
+
+  function updateFlowVisuals(x){
+    const V = makeV(x);
+    const S = calcS(V);
+    const flows = ELINES.map(L => lineFlow(V, L.i, L.j, L.z));
+    // bus labels
+    const th2 = x[0]*180/Math.PI, th3 = x[1]*180/Math.PI;
+    $('#bus1Label').textContent = `① 1.05∠0.00°`;
+    $('#bus2Label').textContent = `② 1.02∠${th2.toFixed(2)}°`;
+    $('#bus3Label').textContent = `③ ${x[2].toFixed(4)}∠${th3.toFixed(2)}°`;
+    // flow labels
+    ELINES.forEach((L, k) => {
+      const f = flows[k];
+      const txt = `${f[0].toFixed(3)}${f[1]>=0?'+':'−'}j${Math.abs(f[1]).toFixed(3)}`;
+      document.getElementById(L.lab).textContent = txt;
+    });
+    // store for dots
+    flow.flows = flows;
+    // results
+    $('#rU2').innerHTML = `1.0200∠${th2.toFixed(2)}°`;
+    $('#rU3').innerHTML = `${x[2].toFixed(4)}∠${th3.toFixed(2)}°`;
+    const P1 = S[0][0], Q1 = S[0][1];
+    $('#rP1').innerHTML = `${P1.toFixed(3)} / ${Q1.toFixed(3)} <small>pu</small>`;
+    const P2 = flow.P2, P3 = flow.P3;
+    const loss = P1 + P2 - P3;
+    $('#rLoss').innerHTML = `${(loss*100).toFixed(2)} <small>MW</small>`;
+    // load text
+    $('#loadTxt').textContent = `负荷 −${flow.P3.toFixed(2)} − j${flow.Q3.toFixed(2)}`;
+  }
+
+  function renderIterTable(hist, activeIdx){
+    const tb = $('#iterBody');
+    tb.innerHTML = '';
+    hist.forEach((h, k) => {
+      const tr = document.createElement('tr');
+      if(k === activeIdx) tr.className = 'active';
+      const m = Math.max(...h.f.map(Math.abs));
+      tr.innerHTML = `<td>${k}</td><td>${h.f[0].toFixed(4)}</td><td>${h.f[1].toFixed(4)}</td><td>${h.f[2].toFixed(4)}</td><td>${m.toExponential(2)}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+
+  function showFlowState(k){
+    const h = flow.hist[k];
+    updateFlowVisuals(h.x);
+    renderIterTable(flow.hist, k);
+    if(k === flow.hist.length-1 && flow.converged){
+      $('#convPill').className = 'status-pill ok';
+      $('#convPill').textContent = `收敛 ✓ 共 ${flow.hist.length-1} 次迭代（max|Δ| < 1e-6）`;
+    } else {
+      $('#convPill').className = 'status-pill info';
+      $('#convPill').textContent = `迭代中… 第 ${k} 步`;
+    }
+  }
+
+  function refreshFlow(showFinal=true){
+    const P2 = +$('#pPV').value, P3 = +$('#pLoad').value, Q3 = +$('#qLoad').value;
+    flow.P2 = P2; flow.P3 = P3; flow.Q3 = Q3;
+    $('#pLoadVal').textContent = P3.toFixed(2);
+    $('#qLoadVal').textContent = Q3.toFixed(2);
+    $('#pPVVal').textContent = P2.toFixed(2);
+    const res = flowSolve(P2, P3, Q3);
+    flow.hist = res.hist;
+    flow.converged = res.conv;
+    flow.animIdx = -1;
+    if(showFinal){
+      showFlowState(flow.hist.length-1);
+    }
+  }
+
+  function playNR(){
+    if(flow.timer){ clearTimeout(flow.timer); flow.timer = null; }
+    if(!flow.hist){ refreshFlow(); }
+    const total = flow.hist.length;
+    if(total <= 1){ showFlowState(0); return; }
+    let k = 0;
+    showFlowState(0);
+    const step = () => {
+      k++;
+      showFlowState(k);
+      if(k < total-1){
+        flow.timer = setTimeout(step, 620);
+      } else {
+        flow.timer = null;
+      }
+    };
+    flow.timer = setTimeout(step, 520);
+  }
+
+  function setupFlowControls(){
+    const ids = ['pLoad','qLoad','pPV'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        if(flow.timer){ clearTimeout(flow.timer); flow.timer = null; }
+        refreshFlow(true);
+      });
+    });
+    $('#btnNR').addEventListener('click', () => {
+      refreshFlow(false);
+      playNR();
+    });
+    $('#btnReset').addEventListener('click', () => {
+      if(flow.timer){ clearTimeout(flow.timer); flow.timer = null; }
+      $('#pLoad').value = 1.2; $('#qLoad').value = 0.6; $('#pPV').value = 0.6;
+      refreshFlow(true);
+    });
+  }
+  setupFlowControls();
+  refreshFlow(true);
+
+  // Ybus display
+  (function ybusDisplay(){
+    const el = $('#ybus');
+    const fmt = ([r,i]) => `${r.toFixed(3)} ${i>=0?'+':'−'}${Math.abs(i).toFixed(3)}<i>j</i>`;
+    for(let i=0;i<3;i++) for(let j=0;j<3;j++){
+      const sp = document.createElement('span');
+      sp.innerHTML = fmt(YBUS[i][j]);
+      el.appendChild(sp);
+    }
+  })();
+
+  // absolute-time dot animation for flow diagram
+  (function flowDots(){
+    const t0 = performance.now();
+    function loop(now){
+      const t = (now - t0)/1000;
+      for(let k=0;k<ELINES.length;k++){
+        const L = ELINES[k];
+        const dots = dotEls[L.lab];
+        if(!dots) continue;
+        const f = (flow.flows && flow.flows[k]) ? flow.flows[k] : [0.05,0];
+        const dir = f[0] >= 0 ? 1 : -1;
+        const speed = 0.16 + 0.34 * Math.min(Math.abs(f[0]), 1.0);
+        for(let d=0; d<dots.length; d++){
+          let u = ((t*speed + d/dots.length) % 1 + 1) % 1;
+          if(dir < 0) u = 1 - u;
+          const x = L.a[0] + (L.b[0]-L.a[0])*u;
+          const y = L.a[1] + (L.b[1]-L.a[1])*u;
+          dots[d].setAttribute('cx', x.toFixed(1));
+          dots[d].setAttribute('cy', y.toFixed(1));
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+
+  /* =========================================================
+     FREQUENCY control animation
+     ========================================================= */
+  const FREQ = {
+    f0:50, PL0:500, G1_0:250, G2_0:250,
+    KG1:200, KG2:160, KL:15,   // MW/Hz
+    tStep:0.6, tSec:4.2, tau:0.7, T:8
+  };
+  function freqModel(dP, secOn){
+    const KG = FREQ.KG1 + FREQ.KG2;
+    const K = KG + FREQ.KL;
+    const dfP = -dP / K;
+    const fP = FREQ.f0 + dfP;
+    const dPS = secOn ? dP : 0; // secondary setpoint increment (total)
+    const s1 = dPS * FREQ.KG1 / KG;
+    const s2 = dPS * FREQ.KG2 / KG;
+    return {dP, secOn, KG, K, dfP, fP, dPS, s1, s2};
+  }
+  function freqAt(t, m){
+    const {f0, tStep, tSec, tau, T} = FREQ;
+    let f;
+    if(t <= tStep) f = f0;
+    else if(t <= tSec) f = m.fP + (f0 - m.fP) * Math.exp(-(t - tStep)/tau);
+    else if(m.secOn) f = f0 + (m.fP - f0) * Math.exp(-(t - tSec)/tau);
+    else f = m.fP;
+    let g1 = FREQ.G1_0 + FREQ.KG1 * (f0 - f);
+    let g2 = FREQ.G2_0 + FREQ.KG2 * (f0 - f);
+    if(m.secOn && t > tSec){
+      const g = 1 - Math.exp(-(t - tSec)/tau);
+      g1 += m.s1 * g;
+      g2 += m.s2 * g;
+    }
+    const load = (t <= tStep ? FREQ.PL0 : FREQ.PL0 + m.dP) + FREQ.KL * (f - f0);
+    return {f, g1, g2, load};
+  }
+
+  const freqCanvas = $('#freqCanvas');
+  const fctx = freqCanvas.getContext('2d');
+  const FW = 900, FH = 380;
+  function setupFreqCanvas(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    freqCanvas.width = FW * dpr; freqCanvas.height = FH * dpr;
+    fctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  setupFreqCanvas();
+
+  function drawFreqChart(t, m){
+    const W=FW, H=FH;
+    const L=66, R=26, T=26, B=46;
+    const yMin=49.45, yMax=50.07;
+    const mapX = x => L + (x/8)*(W-L-R);
+    const mapY = y => T + (yMax-y)/(yMax-yMin)*(H-T-B);
+    fctx.clearRect(0,0,W,H);
+
+    // regions
+    fctx.fillStyle = 'rgba(31,111,178,.06)';
+    fctx.fillRect(mapX(FREQ.tStep), T, mapX(FREQ.tSec)-mapX(FREQ.tStep), H-T-B);
+    if(m.secOn){
+      fctx.fillStyle = 'rgba(224,138,30,.07)';
+      fctx.fillRect(mapX(FREQ.tSec), T, mapX(8)-mapX(FREQ.tSec), H-T-B);
+    }
+    // grid
+    fctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+    fctx.textAlign = 'right'; fctx.textBaseline = 'middle';
+    for(let v=49.5; v<=50.001; v+=0.1){
+      const y = mapY(v);
+      fctx.strokeStyle = 'rgba(15,42,71,.08)'; fctx.lineWidth=1;
+      fctx.beginPath(); fctx.moveTo(L,y); fctx.lineTo(W-R,y); fctx.stroke();
+      fctx.fillStyle = '#5d6a79';
+      fctx.fillText(v.toFixed(1), L-10, y);
+    }
+    fctx.textAlign = 'center'; fctx.textBaseline = 'top';
+    for(let s=0; s<=8; s++){
+      const x = mapX(s);
+      fctx.strokeStyle = 'rgba(15,42,71,.05)';
+      fctx.beginPath(); fctx.moveTo(x,T); fctx.lineTo(x,H-B); fctx.stroke();
+      fctx.fillStyle = '#5d6a79';
+      fctx.fillText(String(s), x, H-B+8);
+    }
+    fctx.fillStyle = '#5d6a79';
+    fctx.fillText('时间 / s', W/2, H-22);
+    fctx.save(); fctx.translate(18, (T+H-B)/2); fctx.rotate(-Math.PI/2);
+    fctx.textAlign='center'; fctx.textBaseline='middle';
+    fctx.fillText('频率 / Hz', 0, 0); fctx.restore();
+
+    // nominal 50 Hz line
+    const y50 = mapY(50);
+    fctx.strokeStyle = 'rgba(31,111,178,.5)'; fctx.setLineDash([5,5]); fctx.lineWidth=1.3;
+    fctx.beginPath(); fctx.moveTo(L,y50); fctx.lineTo(W-R,y50); fctx.stroke();
+    fctx.setLineDash([]);
+    fctx.fillStyle = 'rgba(31,111,178,.9)'; fctx.textAlign='left'; fctx.textBaseline='bottom';
+    fctx.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
+    fctx.fillText('50 Hz 额定', W-R-78, y50-4);
+
+    // primary target line
+    const yP = mapY(m.fP);
+    fctx.strokeStyle = 'rgba(93,106,121,.55)'; fctx.setLineDash([3,5]); fctx.lineWidth=1;
+    fctx.beginPath(); fctx.moveTo(mapX(FREQ.tStep), yP); fctx.lineTo(W-R, yP); fctx.stroke();
+    fctx.setLineDash([]);
+    fctx.fillStyle = '#5d6a79'; fctx.textAlign='left'; fctx.textBaseline='bottom';
+    fctx.fillText(`一次调频稳态 ${m.fP.toFixed(2)} Hz`, mapX(FREQ.tStep)+8, yP-4);
+
+    // step marker
+    fctx.strokeStyle = 'rgba(194,65,45,.55)'; fctx.setLineDash([4,4]); fctx.lineWidth=1.2;
+    fctx.beginPath(); fctx.moveTo(mapX(FREQ.tStep), T); fctx.lineTo(mapX(FREQ.tStep), H-B); fctx.stroke();
+    fctx.setLineDash([]);
+    fctx.fillStyle = '#c2412d'; fctx.textAlign='left'; fctx.textBaseline='top';
+    fctx.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
+    fctx.fillText(`负荷突增 +${m.dP} MW`, mapX(FREQ.tStep)+8, T+6);
+    if(m.secOn){
+      fctx.strokeStyle = 'rgba(224,138,30,.7)';
+      fctx.beginPath(); fctx.moveTo(mapX(FREQ.tSec), T); fctx.lineTo(mapX(FREQ.tSec), H-B); fctx.stroke();
+      fctx.fillStyle = '#a8640e';
+      fctx.fillText('二次调频投入', mapX(FREQ.tSec)+8, T+6);
+    }
+    // region labels
+    fctx.fillStyle = 'rgba(31,111,178,.75)'; fctx.textAlign='center'; fctx.textBaseline='top';
+    fctx.fillText('一次调频', (mapX(FREQ.tStep)+mapX(FREQ.tSec))/2, T+26);
+    if(m.secOn){
+      fctx.fillStyle = 'rgba(168,100,14,.85)';
+      fctx.fillText('二次调频', (mapX(FREQ.tSec)+mapX(8))/2, T+26);
+    }
+
+    // curve up to t
+    fctx.beginPath();
+    const steps = 320;
+    for(let i=0; i<=steps; i++){
+      const tt = Math.min(t, 8) * i / steps;
+      const yy = mapY(freqAt(tt, m).f);
+      if(i===0) fctx.moveTo(mapX(tt), yy); else fctx.lineTo(mapX(tt), yy);
+    }
+    fctx.strokeStyle = '#1f6fb2'; fctx.lineWidth = 2.6; fctx.lineJoin='round'; fctx.stroke();
+    // playhead
+    if(t <= 8){
+      const cur = freqAt(t, m);
+      const px = mapX(t), py = mapY(cur.f);
+      fctx.beginPath(); fctx.arc(px, py, 5.5, 0, Math.PI*2);
+      fctx.fillStyle = '#e08a1e'; fctx.fill();
+      fctx.strokeStyle = '#fff'; fctx.lineWidth = 2; fctx.stroke();
+      fctx.fillStyle = '#0f2a47';
+      fctx.font = '700 12px Consolas, "Courier New", monospace';
+      fctx.textAlign = 'left'; fctx.textBaseline = 'middle';
+      const label = `${cur.f.toFixed(3)} Hz`;
+      const nearRight = px + 12 > W - R - 70;
+      const lx = nearRight ? px - 82 : px + 12;
+      const ly = nearRight ? py + 18 : py - 16;
+      fctx.fillText(label, lx, ly);
+    }
+  }
+
+  function updateFreqReadouts(t, m){
+    const cur = freqAt(Math.min(t, 8), m);
+    $('#freqDialVal').textContent = `${cur.f.toFixed(3)} Hz`;
+    $('#fNow').innerHTML = `${cur.f.toFixed(3)} <small>Hz</small>`;
+    $('#fPrimary').innerHTML = `${m.fP.toFixed(3)} <small>Hz</small>`;
+    $('#g1Now').innerHTML = `${cur.g1.toFixed(1)} <small>MW</small>`;
+    $('#g2Now').innerHTML = `${cur.g2.toFixed(1)} <small>MW</small>`;
+    $('#loadNow').innerHTML = `${cur.load.toFixed(1)} <small>MW</small>`;
+    const finalF = m.secOn ? 50 : m.fP;
+    $('#fFinal').innerHTML = `${finalF.toFixed(2)} <small>Hz</small>`;
+    const a = (cur.f - 50) * 120;
+    $('#needle').setAttribute('transform', `rotate(${a.toFixed(2)} 120 118)`);
+    const spin = $('#rotorSpin');
+    if(spin) spin.style.animationDuration = (2 * 50 / cur.f).toFixed(3) + 's';
+  }
+
+  // dial ticks
+  (function dialTicks(){
+    const g = $('#dialTicks');
+    for(let i=0;i<=10;i++){
+      const f = 49.5 + i*0.1;
+      const a = (f-50)*120*Math.PI/180;
+      const x1 = 120 + 72*Math.sin(a), y1 = 118 - 72*Math.cos(a);
+      const x2 = 120 + 80*Math.sin(a), y2 = 118 - 80*Math.cos(a);
+      const ln = document.createElementNS(NS,'line');
+      ln.setAttribute('x1',x1.toFixed(1)); ln.setAttribute('y1',y1.toFixed(1));
+      ln.setAttribute('x2',x2.toFixed(1)); ln.setAttribute('y2',y2.toFixed(1));
+      ln.setAttribute('stroke', i%5===0 ? '#0f2a47' : '#9aa7b4');
+      ln.setAttribute('stroke-width', i%5===0 ? '2.2' : '1.2');
+      g.appendChild(ln);
+    }
+  })();
+
+  const freqState = { dP: 120, secOn: true, start: null, raf: null };
+  function startFreqAnim(){
+    if(freqState.raf) cancelAnimationFrame(freqState.raf);
+    freqState.start = performance.now();
+    const loop = (now) => {
+      const m = freqModel(+$('#dP').value, $('#secOn').checked);
+      const el = (now - freqState.start)/1000;
+      // simulate 8 s over 7.2 s, hold 1.6 s, loop
+      let t;
+      if(el <= 7.2) t = el/0.9;
+      else if(el <= 8.8) t = 8;
+      else { freqState.start = now; t = 0; }
+      drawFreqChart(t, m);
+      updateFreqReadouts(t, m);
+      freqState.raf = requestAnimationFrame(loop);
+    };
+    freqState.raf = requestAnimationFrame(loop);
+  }
+  $('#dP').addEventListener('input', () => {
+    $('#dPVal').textContent = $('#dP').value;
+    startFreqAnim();
+  });
+  $('#secOn').addEventListener('change', startFreqAnim);
+  $('#btnReplayFreq').addEventListener('click', startFreqAnim);
+  $('#dPVal').textContent = $('#dP').value;
+  startFreqAnim();
+
+  /* =========================================================
+     VOLTAGE control + profile chart
+     ========================================================= */
+  const VOLT = {U1:10.5, R:1.2, X:2.0, UN:10.0};
+  const vSvg = $('#voltProfile');
+  function defineProfile(){
+    // build static skeleton once
+    const NSv='http://www.w3.org/2000/svg';
+    const mk=(tag, attrs)=>{ const e=document.createElementNS(NSv,tag); for(const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+    const W=640,H=290,L=64,R=28,T=28,B=48;
+    const yMin=8.9,yMax=10.8;
+    const X = t => L + t*(W-L-R);
+    const Y = v => T + (yMax-v)/(yMax-yMin)*(H-T-B);
+    vSvg._map = {L,R,T,B,W,H,yMin,yMax,X,Y};
+    // band
+    vSvg.appendChild(mk('rect',{x:X(0),y:Y(10.7),width:X(1)-X(0),height:Y(9.3)-Y(10.7),fill:'rgba(31,138,91,.10)'}));
+    // grid
+    for(let v=9.0; v<=10.81; v+=0.3){
+      vSvg.appendChild(mk('line',{x1:L,y1:Y(v),x2:W-R,y2:Y(v),stroke:'rgba(15,42,71,.08)','stroke-width':1}));
+      const tx = mk('text',{x:L-8,y:Y(v),'text-anchor':'end','dominant-baseline':'middle','class':'chart-text'});
+      tx.textContent = v.toFixed(1); vSvg.appendChild(tx);
+    }
+    // nominal 10
+    vSvg.appendChild(mk('line',{x1:L,y1:Y(10),x2:W-R,y2:Y(10),stroke:'rgba(31,111,178,.55)','stroke-width':1.3,'stroke-dasharray':'5 5'}));
+    const nt = mk('text',{x:W-R-4,y:Y(10)-6,'text-anchor':'end','class':'chart-text','fill':'#1f6fb2'});
+    nt.textContent='额定 10 kV'; vSvg.appendChild(nt);
+    const bt = mk('text',{x:L+6,y:Y(10.7)-6,'class':'chart-text','fill':'#1f8a5b'});
+    bt.textContent='允许范围 9.3–10.7 kV (±7%)'; vSvg.appendChild(bt);
+    // axis titles
+    const xl = mk('text',{x:(L+W-R)/2,y:H-14,'text-anchor':'middle','class':'chart-text'});
+    xl.textContent='沿线路位置（0 首端 → 1 末端）'; vSvg.appendChild(xl);
+    const yl = mk('text',{x:16,y:(T+H-B)/2,'text-anchor':'middle','class':'chart-text',transform:`rotate(-90 16 ${(T+H-B)/2})`});
+    yl.textContent='电压 / kV'; vSvg.appendChild(yl);
+    // dynamic line, dot, label
+    const line = mk('line',{x1:X(0),y1:Y(VOLT.U1),x2:X(1),y2:Y(9.62),stroke:'#1f6fb2','stroke-width':3});
+    vSvg.appendChild(line); vSvg._line=line;
+    const dot = mk('circle',{cx:X(1),cy:Y(9.62),r:7,fill:'#1f6fb2',stroke:'#fff','stroke-width':2.5});
+    vSvg.appendChild(dot); vSvg._dot=dot;
+    const lab = mk('text',{x:X(1)-10,y:Y(9.62)+26,'text-anchor':'end','class':'vlabel','font-variant-numeric':'tabular-nums'});
+    lab.textContent=''; vSvg.appendChild(lab); vSvg._lab=lab;
+    const lab1 = mk('text',{x:X(0)+10,y:Y(VOLT.U1)-10,'class':'vlabel'});
+    lab1.textContent='U₁ = 10.50 kV'; vSvg.appendChild(lab1); vSvg._lab1=lab1;
+  }
+  defineProfile();
+
+  // dots for feeder
+  const vDotEls = {p:[], q:[]};
+  (function buildVDots(){
+    const NSv='http://www.w3.org/2000/svg';
+    const gp = $('#vDotsP'), gq = $('#vDotsQ');
+    for(let k=0;k<4;k++){
+      const c = document.createElementNS(NSv,'circle'); c.setAttribute('r','4'); c.setAttribute('fill','#e08a1e');
+      gp.appendChild(c); vDotEls.p.push(c);
+      const c2 = document.createElementNS(NSv,'circle'); c2.setAttribute('r','3.4'); c2.setAttribute('fill','#1f6fb2');
+      gq.appendChild(c2); vDotEls.q.push(c2);
+    }
+  })();
+
+  const voltState = {P:4, Q:2, Qc:0, U2:9.62, Qflow:2};
+
+  function updateVolt(){
+    const P=+$('#vP').value, Q=+$('#vQ').value, Qc=+$('#vQc').value;
+    $('#vPVal').textContent = P.toFixed(1);
+    $('#vQVal').textContent = Q.toFixed(1);
+    $('#vQcVal').textContent = Qc.toFixed(1);
+    const Qflow = Q - Qc;
+    const dU = (P*VOLT.R + Qflow*VOLT.X) / VOLT.UN;
+    const U2 = VOLT.U1 - dU;
+    const dev = (U2 - 10)/10*100;
+    voltState.P=P; voltState.Q=Q; voltState.Qc=Qc; voltState.U2=U2; voltState.Qflow=Qflow;
+
+    $('#vDrop').innerHTML = `${dU.toFixed(3)} <small>kV</small>`;
+    $('#vU2').innerHTML = `${U2.toFixed(3)} <small>kV</small>`;
+    $('#vDev').innerHTML = `${dev>=0?'+':''}${dev.toFixed(2)} <small>%</small>`;
+    $('#vQflow').innerHTML = `${Qflow.toFixed(1)} <small>Mvar</small>`;
+    const ok = U2 >= 9.3 && U2 <= 10.7;
+    $('#vStatus').innerHTML = ok
+      ? `<span class="status-pill ok">电压合格 ✓</span>`
+      : `<span class="status-pill bad">超出允许范围 ⚠</span>`;
+
+    $('#vFeederU2').textContent = `末端 U₂ = ${U2.toFixed(2)} kV`;
+    $('#vLoadTxt').textContent = `负荷 P=${P.toFixed(1)} MW  Q=${Q.toFixed(1)} Mvar`;
+    $('#vQcLabel').textContent = Qc > 0.001 ? `Qc = ${Qc.toFixed(1)} Mvar` : 'Qc = 0（未投入）';
+
+    const m = vSvg._map;
+    const x0 = m.X(0), x1 = m.X(1);
+    vSvg._line.setAttribute('x2', x1);
+    vSvg._line.setAttribute('y2', m.Y(U2).toFixed(1));
+    vSvg._dot.setAttribute('cx', x1);
+    vSvg._dot.setAttribute('cy', m.Y(U2).toFixed(1));
+    const col = ok ? '#1f6fb2' : '#c2412d';
+    vSvg._line.setAttribute('stroke', col);
+    vSvg._dot.setAttribute('fill', col);
+    vSvg._lab.setAttribute('x', x1-10);
+    vSvg._lab.setAttribute('y', (m.Y(U2)+26).toFixed(1));
+    vSvg._lab.setAttribute('fill', col);
+    vSvg._lab.textContent = `U₂ = ${U2.toFixed(2)} kV`;
+  }
+  ['vP','vQ','vQc'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateVolt);
+  });
+  updateVolt();
+
+  (function voltDots(){
+    const t0 = performance.now();
+    function loop(now){
+      const t = (now - t0)/1000;
+      const x0=70, x1=520;
+      const speedP = 0.14 + 0.05 * Math.min(voltState.P, 6);
+      vDotEls.p.forEach((c,k)=>{
+        const u = ((t*speedP + k/4) % 1 + 1) % 1;
+        c.setAttribute('cx', (x0 + (x1-x0)*u).toFixed(1));
+        c.setAttribute('cy', '95');
+      });
+      const q = voltState.Qflow;
+      const dir = q >= 0 ? 1 : -1;
+      const speedQ = 0.12 + 0.06 * Math.min(Math.abs(q), 4);
+      vDotEls.q.forEach((c,k)=>{
+        let u = ((t*speedQ + k/4) % 1 + 1) % 1;
+        if(dir < 0) u = 1 - u;
+        c.setAttribute('cx', (x0 + (x1-x0)*u).toFixed(1));
+        c.setAttribute('cy', '103');
+        c.setAttribute('opacity', Math.abs(q) < 0.05 ? '0.2' : '0.95');
+      });
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+
+  /* =========================================================
+     QUIZ
+     ========================================================= */
+  const QUIZ = [
+    {
+      q: '潮流计算中，节点注入功率 P、Q 已知，待求电压幅值与相角的节点称为？',
+      opts: ['平衡节点', 'PV 节点', 'PQ 节点', '以上都不是'],
+      ans: 2,
+      exp: 'PQ 节点给定 P 和 Q，待求 |U| 和 δ；平衡节点给定 |U| 和 δ，待求 P、Q；PV 节点给定 P 和 |U|，待求 Q、δ。'
+    },
+    {
+      q: '节点导纳矩阵 Y 具有什么性质？',
+      opts: ['对称矩阵，对角元为自导纳，非对角元为互导纳负值', '非对称矩阵', '元素全为实数', '对角元恒为零'],
+      ans: 0,
+      exp: 'Y 是对称复数矩阵，Y_ii 为与节点 i 相连所有支路导纳之和，Y_ij = −y_ij（i≠j）。'
+    },
+    {
+      q: '三节点系统含 1 个平衡节点、1 个 PV 节点、1 个 PQ 节点，牛顿-拉夫逊法每步需要求解的方程个数是？',
+      opts: ['2', '3', '4', '5'],
+      ans: 1,
+      exp: '未知量为 PV 节点的 θ、PQ 节点的 |U| 与 θ，共 3 个，对应 ΔP₂、ΔP₃、ΔQ₃ 三个不平衡量。'
+    },
+    {
+      q: '一次调频属于哪种调节方式？',
+      opts: ['无差调节', '有差调节', '只调电压不调频率', '只调无功功率'],
+      ans: 1,
+      exp: '一次调频由调速器自动完成，频率稳定在一个略低的新值，存在稳态频率偏差，所以是有差调节。'
+    },
+    {
+      q: '在感性负荷末端并联电容器，主要作用是？',
+      opts: ['增大线路电压降落', '减少线路无功流动并抬高末端电压', '降低系统频率', '减少有功功率'],
+      ans: 1,
+      exp: '电容器就地向负荷提供感性无功，线路无功流量 Q−Qc 减小，ΔU=(PR+QX)/U_N 减小，末端电压升高。'
+    }
+  ];
+  (function renderQuiz(){
+    const wrap = $('#quizList');
+    let score = 0;
+    let answered = 0;
+    QUIZ.forEach((item, qi) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-item';
+      const q = document.createElement('div');
+      q.className = 'quiz-q';
+      q.textContent = `${qi+1}. ${item.q}`;
+      box.appendChild(q);
+      const exp = document.createElement('div');
+      exp.className = 'explain';
+      exp.textContent = item.exp;
+      item.opts.forEach((txt, oi) => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'opt';
+        btn.textContent = `${String.fromCharCode(65+oi)}. ${txt}`;
+        btn.addEventListener('click', () => {
+          if(btn.closest('.quiz-item').dataset.done) return;
+          const done = true;
+          box.dataset.done = '1';
+          const buttons = $$('.opt', box);
+          buttons.forEach(b => { b.disabled = true; if(b === btn) b.classList.add(oi===item.ans ? 'correct' : 'wrong'); });
+          buttons[item.ans].classList.add('correct');
+          exp.classList.add('show');
+          answered++;
+          if(oi === item.ans) score++;
+          $('#quizScore').textContent = score;
+        });
+        box.appendChild(btn);
+      });
+      box.appendChild(exp);
+      wrap.appendChild(box);
+    });
+  })();
+
+})();
+</script>
+</body>
+</html>
